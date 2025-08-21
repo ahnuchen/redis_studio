@@ -7,12 +7,11 @@ class LanguageController extends GetxController {
   final Rx<Locale> _currentLocale = const Locale('zh', 'CN').obs;
   Locale get currentLocale => _currentLocale.value;
 
-  // 支持的语言列表
+  // 支持的语言列表（与ARB文件名匹配）
   final List<Map<String, String>> supportedLanguages = [
     {'code': 'zh-CN', 'name': '简体中文', 'nativeName': '简体中文'},
     {'code': 'en', 'name': 'English', 'nativeName': 'English'},
     {'code': 'zh-TW', 'name': '繁體中文', 'nativeName': '繁體中文'},
-    {'code': 'ja', 'name': '日本語', 'nativeName': '日本語'},
     {'code': 'ko', 'name': '한국어', 'nativeName': '한국어'},
     {'code': 'fr', 'name': 'Français', 'nativeName': 'Français'},
     {'code': 'de', 'name': 'Deutsch', 'nativeName': 'Deutsch'},
@@ -35,11 +34,11 @@ class LanguageController extends GetxController {
   void _loadLanguage() {
     final savedLanguage = GetStorage().read('language');
     if (savedLanguage != null) {
-      final parts = savedLanguage.split('_');
-      if (parts.length == 2) {
+      if (savedLanguage.contains('-')) {
+        final parts = savedLanguage.split('-');
         _currentLocale.value = Locale(parts[0], parts[1]);
       } else {
-        _currentLocale.value = Locale(parts[0]);
+        _currentLocale.value = Locale(savedLanguage);
       }
     } else {
       // 默认使用系统语言
@@ -53,31 +52,31 @@ class LanguageController extends GetxController {
   // 切换语言
   void changeLanguage(String languageCode) {
     Locale newLocale;
-    
-    if (languageCode.contains('_')) {
-      final parts = languageCode.split('_');
+
+    if (languageCode.contains('-')) {
+      final parts = languageCode.split('-');
       newLocale = Locale(parts[0], parts[1]);
     } else {
       newLocale = Locale(languageCode);
     }
-    
+
     _currentLocale.value = newLocale;
     Get.updateLocale(newLocale);
-    
+
     // 保存语言设置
     GetStorage().write('language', languageCode);
   }
 
   // 获取当前语言名称
   String getCurrentLanguageName() {
-    final currentCode = '${_currentLocale.value.languageCode}_${_currentLocale.value.countryCode ?? ''}'.trim();
-    
+    final currentCode = getCurrentLanguageCode();
+
     for (final lang in supportedLanguages) {
-      if (lang['code'] == currentCode || lang['code'] == _currentLocale.value.languageCode) {
+      if (lang['code'] == currentCode) {
         return lang['nativeName'] ?? lang['name'] ?? 'Unknown';
       }
     }
-    
+
     return 'Unknown';
   }
 
@@ -85,7 +84,7 @@ class LanguageController extends GetxController {
   String getCurrentLanguageCode() {
     final countryCode = _currentLocale.value.countryCode;
     if (countryCode != null) {
-      return '${_currentLocale.value.languageCode}_$countryCode';
+      return '${_currentLocale.value.languageCode}-$countryCode';
     }
     return _currentLocale.value.languageCode;
   }
@@ -98,5 +97,14 @@ class LanguageController extends GetxController {
   // 检查是否为英文
   bool get isEnglish {
     return _currentLocale.value.languageCode == 'en';
+  }
+
+  // 切换语言（用于按钮点击）
+  void toggleLanguage() {
+    if (isChinese) {
+      changeLanguage('en');
+    } else {
+      changeLanguage('zh-CN');
+    }
   }
 }

@@ -22,7 +22,8 @@ class RedisKey {
     this.children = const [],
   });
 
-  factory RedisKey.fromJson(Map<String, dynamic> json) => _$RedisKeyFromJson(json);
+  factory RedisKey.fromJson(Map<String, dynamic> json) =>
+      _$RedisKeyFromJson(json);
   Map<String, dynamic> toJson() => _$RedisKeyToJson(this);
 
   // 获取键的显示名称（去掉前缀路径）
@@ -48,12 +49,12 @@ class RedisKey {
     if (ttl == -1) return '永不过期';
     if (ttl == -2) return '键不存在';
     if (ttl == 0) return '已过期';
-    
+
     final days = ttl ~/ 86400;
     final hours = (ttl % 86400) ~/ 3600;
     final minutes = (ttl % 3600) ~/ 60;
     final seconds = ttl % 60;
-    
+
     if (days > 0) return '${days}天${hours}小时';
     if (hours > 0) return '${hours}小时${minutes}分钟';
     if (minutes > 0) return '${minutes}分钟${seconds}秒';

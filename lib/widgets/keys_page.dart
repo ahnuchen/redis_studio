@@ -181,32 +181,21 @@ class _KeysPageState extends State<KeysPage> {
       itemBuilder: (context, index) {
         final key = redisController.keys[index];
         return ListTile(
-          leading: Icon(_getKeyTypeIcon(key)),
-          title: Text(key),
-          subtitle: FutureBuilder<String?>(
-            future: redisController.getKeyType(key),
-            builder: (context, snapshot) {
-              return Text(snapshot.data ?? 'unknown'.tr);
-            },
-          ),
+          leading: Icon(_getKeyTypeIcon(key.type)),
+          title: Text(key.key),
+          subtitle: Text('${key.type} • ${key.ttlText}'),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              FutureBuilder<int?>(
-                future: redisController.getKeyTTL(key),
-                builder: (context, snapshot) {
-                  final ttl = snapshot.data ?? -1;
-                  return Text(_formatTTL(ttl));
-                },
-              ),
+              Text(_formatTTL(key.ttl)),
               const SizedBox(width: 8),
               IconButton(
                 icon: const Icon(FluentIcons.delete),
-                onPressed: () => _showDeleteDialog(context, key),
+                onPressed: () => _showDeleteDialog(context, key.key),
               ),
             ],
           ),
-          // onTap: () => _openKeyDetail(context, key), // 暂时注释掉
+          // onTap: () => _openKeyDetail(context, key.key), // 暂时注释掉
         );
       },
     );
@@ -218,9 +207,9 @@ class _KeysPageState extends State<KeysPage> {
     }
 
     // 按前缀分组
-    final Map<String, List<String>> groups = {};
+    final Map<String, List<RedisKey>> groups = <String, List<RedisKey>>{};
     for (final key in redisController.keys) {
-      final parts = key.split(':');
+      final parts = key.key.split(':');
       if (parts.length > 1) {
         final prefix = parts[0];
         groups.putIfAbsent(prefix, () => []).add(key);
@@ -241,11 +230,11 @@ class _KeysPageState extends State<KeysPage> {
             itemBuilder: (context, keyIndex) {
               final key = entry.value[keyIndex];
               return ListTile(
-                leading: Icon(_getKeyTypeIcon(key)),
-                title: Text(key),
+                leading: Icon(_getKeyTypeIcon(key.type)),
+                title: Text(key.key),
                 trailing: IconButton(
                   icon: const Icon(FluentIcons.delete),
-                  onPressed: () => _showDeleteDialog(context, key),
+                  onPressed: () => _showDeleteDialog(context, key.key),
                 ),
               );
             },
@@ -266,14 +255,9 @@ class _KeysPageState extends State<KeysPage> {
         final key = redisController.keys[index];
         return Card(
           child: ListTile(
-            leading: Icon(_getKeyTypeIcon(key)),
-            title: Text(key),
-            subtitle: FutureBuilder<String?>(
-              future: redisController.getKeyType(key),
-              builder: (context, snapshot) {
-                return Text(snapshot.data ?? 'unknown'.tr);
-              },
-            ),
+            leading: Icon(_getKeyTypeIcon(key.type)),
+            title: Text(key.key),
+            subtitle: Text('${key.type} • ${key.ttlText}'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -287,11 +271,11 @@ class _KeysPageState extends State<KeysPage> {
                 const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(FluentIcons.edit),
-                  onPressed: () => _openKeyDetail(context, key),
+                  onPressed: () => _openKeyDetail(context, key.key),
                 ),
                 IconButton(
                   icon: const Icon(FluentIcons.delete),
-                  onPressed: () => _showDeleteDialog(context, key),
+                  onPressed: () => _showDeleteDialog(context, key.key),
                 ),
               ],
             ),
@@ -301,14 +285,23 @@ class _KeysPageState extends State<KeysPage> {
     );
   }
 
-  IconData _getKeyTypeIcon(String key) {
-    // 根据键名或类型返回图标
-    if (key.contains('hash') || key.contains('h:')) return FluentIcons.table;
-    if (key.contains('list') || key.contains('l:')) return FluentIcons.list;
-    if (key.contains('set') || key.contains('s:')) return FluentIcons.link;
-    if (key.contains('zset') || key.contains('z:')) return FluentIcons.chart;
-    if (key.contains('stream') || key.contains('x:')) return FluentIcons.flow;
-    return FluentIcons.document;
+  IconData _getKeyTypeIcon(String type) {
+    switch (type.toLowerCase()) {
+      case 'string':
+        return FluentIcons.document;
+      case 'hash':
+        return FluentIcons.table;
+      case 'list':
+        return FluentIcons.list;
+      case 'set':
+        return FluentIcons.list;
+      case 'zset':
+        return FluentIcons.sort;
+      case 'stream':
+        return FluentIcons.flow;
+      default:
+        return FluentIcons.document;
+    }
   }
 
   String _formatTTL(int ttl) {

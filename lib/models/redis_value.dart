@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'dart:convert';
 
 part 'redis_value.g.dart';
 
@@ -22,13 +23,14 @@ class RedisValue {
     this.ttl,
   });
 
-  factory RedisValue.fromJson(Map<String, dynamic> json) => _$RedisValueFromJson(json);
+  factory RedisValue.fromJson(Map<String, dynamic> json) =>
+      _$RedisValueFromJson(json);
   Map<String, dynamic> toJson() => _$RedisValueToJson(this);
 
   // 获取值的显示文本
   String get displayText {
     if (value == null) return 'null';
-    
+
     switch (type.toLowerCase()) {
       case 'string':
         return value.toString();
@@ -39,7 +41,11 @@ class RedisValue {
         return value.toString();
       case 'list':
         if (value is List) {
-          return value.asMap().entries.map((e) => '${e.key}: ${e.value}').join('\n');
+          return value
+              .asMap()
+              .entries
+              .map((e) => '${e.key}: ${e.value}')
+              .join('\n');
         }
         return value.toString();
       case 'set':
@@ -49,7 +55,11 @@ class RedisValue {
         return value.toString();
       case 'zset':
         if (value is List) {
-          return value.asMap().entries.map((e) => '${e.key}: ${e.value}').join('\n');
+          return value
+              .asMap()
+              .entries
+              .map((e) => '${e.key}: ${e.value}')
+              .join('\n');
         }
         return value.toString();
       case 'stream':
@@ -74,7 +84,7 @@ class RedisValue {
     if (type.toLowerCase() == 'string') {
       final text = value.toString().trim();
       return (text.startsWith('{') && text.endsWith('}')) ||
-             (text.startsWith('[') && text.endsWith(']'));
+          (text.startsWith('[') && text.endsWith(']'));
     }
     return false;
   }
@@ -122,7 +132,8 @@ class RedisValue {
   String get sizeText {
     if (size < 1024) return '${size}B';
     if (size < 1024 * 1024) return '${(size / 1024).toStringAsFixed(1)}KB';
-    if (size < 1024 * 1024 * 1024) return '${(size / (1024 * 1024)).toStringAsFixed(1)}MB';
+    if (size < 1024 * 1024 * 1024)
+      return '${(size / (1024 * 1024)).toStringAsFixed(1)}MB';
     return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(1)}GB';
   }
 
@@ -158,10 +169,7 @@ class HashField {
   final String field;
   final String value;
 
-  HashField({
-    required this.field,
-    required this.value,
-  });
+  HashField({required this.field, required this.value});
 
   @override
   String toString() {
@@ -174,10 +182,7 @@ class ListItem {
   final int index;
   final String value;
 
-  ListItem({
-    required this.index,
-    required this.value,
-  });
+  ListItem({required this.index, required this.value});
 
   @override
   String toString() {
@@ -189,9 +194,7 @@ class ListItem {
 class SetItem {
   final String value;
 
-  SetItem({
-    required this.value,
-  });
+  SetItem({required this.value});
 
   @override
   String toString() {
@@ -204,10 +207,7 @@ class ZSetItem {
   final String member;
   final double score;
 
-  ZSetItem({
-    required this.member,
-    required this.score,
-  });
+  ZSetItem({required this.member, required this.score});
 
   @override
   String toString() {
@@ -220,10 +220,7 @@ class StreamItem {
   final String id;
   final Map<String, String> fields;
 
-  StreamItem({
-    required this.id,
-    required this.fields,
-  });
+  StreamItem({required this.id, required this.fields});
 
   @override
   String toString() {

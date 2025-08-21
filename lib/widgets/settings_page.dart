@@ -38,7 +38,7 @@ class SettingsPage extends StatelessWidget {
                         children: [
                           RadioButton(
                             checked:
-                                themeController.themeMode == ThemeMode.light,
+                                themeController.currentTheme == ThemeMode.light,
                             onChanged: (value) =>
                                 themeController.setThemeMode(ThemeMode.light),
                             content: Text('light'.tr),
@@ -46,7 +46,7 @@ class SettingsPage extends StatelessWidget {
                           const SizedBox(width: 16),
                           RadioButton(
                             checked:
-                                themeController.themeMode == ThemeMode.dark,
+                                themeController.currentTheme == ThemeMode.dark,
                             onChanged: (value) =>
                                 themeController.setThemeMode(ThemeMode.dark),
                             content: Text('dark'.tr),
@@ -54,7 +54,8 @@ class SettingsPage extends StatelessWidget {
                           const SizedBox(width: 16),
                           RadioButton(
                             checked:
-                                themeController.themeMode == ThemeMode.system,
+                                themeController.currentTheme ==
+                                ThemeMode.system,
                             onChanged: (value) =>
                                 themeController.setThemeMode(ThemeMode.system),
                             content: Text('system'.tr),
@@ -135,20 +136,24 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      '当前语言: ${languageController.getCurrentLanguageName()}',
-                    ),
-                    const SizedBox(height: 8),
-                    Button(
-                      onPressed: () {
-                        // 切换语言
-                        if (languageController.isChinese) {
-                          languageController.changeLanguage('en');
-                        } else {
-                          languageController.changeLanguage('zh-CN');
-                        }
-                      },
-                      child: Text('切换语言'),
+                    Obx(
+                      () => ComboBox<String>(
+                        placeholder: Text('select_lang'.tr),
+                        value: languageController.getCurrentLanguageCode(),
+                        items: languageController.supportedLanguages.map((
+                          lang,
+                        ) {
+                          return ComboBoxItem<String>(
+                            value: lang['code']!,
+                            child: Text(lang['nativeName']!),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            languageController.changeLanguage(value);
+                          }
+                        },
+                      ),
                     ),
                   ],
                 ),

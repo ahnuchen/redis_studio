@@ -4,8 +4,8 @@ import 'package:fluent_ui/fluent_ui.dart';
 
 class ThemeController extends GetxController {
   // 主题模式
-  final Rx<ThemeMode> _themeMode = ThemeMode.system.obs;
-  ThemeMode get themeMode => _themeMode.value;
+  final Rx<ThemeMode> _currentTheme = ThemeMode.system.obs;
+  ThemeMode get currentTheme => _currentTheme.value;
 
   // 缩放比例
   final RxDouble _scaleFactor = 1.0.obs;
@@ -17,9 +17,7 @@ class ThemeController extends GetxController {
     accentColor: Colors.blue,
     scaffoldBackgroundColor: Colors.white,
     cardColor: Colors.white,
-    navigationPaneTheme: NavigationPaneThemeData(
-      backgroundColor: Colors.white,
-    ),
+    navigationPaneTheme: NavigationPaneThemeData(backgroundColor: Colors.white),
   );
 
   FluentThemeData get darkTheme => FluentThemeData(
@@ -43,7 +41,7 @@ class ThemeController extends GetxController {
     // 从本地存储加载主题设置
     final savedThemeMode = GetStorage().read('themeMode');
     if (savedThemeMode != null) {
-      _themeMode.value = ThemeMode.values.firstWhere(
+      _currentTheme.value = ThemeMode.values.firstWhere(
         (mode) => mode.toString() == savedThemeMode,
         orElse: () => ThemeMode.system,
       );
@@ -57,16 +55,16 @@ class ThemeController extends GetxController {
   }
 
   // 切换主题模式
-  void toggleThemeMode() {
-    switch (_themeMode.value) {
+  void toggleTheme() {
+    switch (_currentTheme.value) {
       case ThemeMode.light:
-        _themeMode.value = ThemeMode.dark;
+        _currentTheme.value = ThemeMode.dark;
         break;
       case ThemeMode.dark:
-        _themeMode.value = ThemeMode.system;
+        _currentTheme.value = ThemeMode.system;
         break;
       case ThemeMode.system:
-        _themeMode.value = ThemeMode.light;
+        _currentTheme.value = ThemeMode.light;
         break;
     }
     _saveSettings();
@@ -74,7 +72,7 @@ class ThemeController extends GetxController {
 
   // 设置主题模式
   void setThemeMode(ThemeMode mode) {
-    _themeMode.value = mode;
+    _currentTheme.value = mode;
     _saveSettings();
   }
 
@@ -92,27 +90,28 @@ class ThemeController extends GetxController {
 
   // 保存设置
   void _saveSettings() {
-    GetStorage().write('themeMode', _themeMode.value.toString());
+    GetStorage().write('themeMode', _currentTheme.value.toString());
     GetStorage().write('scaleFactor', _scaleFactor.value);
   }
 
   // 获取当前主题数据
   FluentThemeData getCurrentTheme() {
-    switch (_themeMode.value) {
+    switch (_currentTheme.value) {
       case ThemeMode.light:
         return lightTheme;
       case ThemeMode.dark:
         return darkTheme;
       case ThemeMode.system:
         // 根据系统主题返回对应主题
-        final brightness = WidgetsBinding.instance.platformDispatcher.platformBrightness;
+        final brightness =
+            WidgetsBinding.instance.platformDispatcher.platformBrightness;
         return brightness == Brightness.light ? lightTheme : darkTheme;
     }
   }
 
   // 获取主题模式名称
   String getThemeModeName() {
-    switch (_themeMode.value) {
+    switch (_currentTheme.value) {
       case ThemeMode.light:
         return 'light'.tr;
       case ThemeMode.dark:

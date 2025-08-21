@@ -22,8 +22,8 @@ void main() async {
   };
 
   // 读取源文件目录
-  final sourceDir = Directory('AnotherRedisDesktopManager/src/i18n/langs');
-  final targetDir = Directory('redis_studio/lib/l10n');
+  final sourceDir = Directory('../AnotherRedisDesktopManager/src/i18n/langs');
+  final targetDir = Directory('lib/l10n');
 
   // 创建目标目录
   if (!await targetDir.exists()) {
@@ -43,8 +43,7 @@ void main() async {
     }
   }
 
-  // 创建主ARB文件
-  await createMainArbFile(targetDir);
+  
 
   print('转换完成！');
 }
@@ -67,22 +66,65 @@ Future<void> convertLanguageFile(
 }
 
 Map<String, dynamic> parseJsObject(String content) {
-  // 简单的JS对象解析
-  final lines = content.split('\n');
   final messages = <String, dynamic>{};
+
+  // 查找 message: { ... } 块
+  final messageStart = content.indexOf('message: {');
+  if (messageStart == -1) return messages;
+
+  final lines = content.substring(messageStart).split('\n');
+  bool inMessageBlock = false;
+  int braceCount = 0;
 
   for (final line in lines) {
     final trimmedLine = line.trim();
-    if (trimmedLine.startsWith("'") || trimmedLine.startsWith('"')) {
+
+    // 跳过注释和空行
+    if (trimmedLine.startsWith('//') || trimmedLine.isEmpty) continue;
+
+    // 开始 message 块
+    if (trimmedLine.contains('message: {')) {
+      inMessageBlock = true;
+      braceCount = 1;
+      continue;
+    }
+
+    if (!inMessageBlock) continue;
+
+    // 计算大括号
+    braceCount += trimmedLine.split('{').length - 1;
+    braceCount -= trimmedLine.split('}').length - 1;
+
+    // 结束 message 块
+    if (braceCount <= 0) break;
+
+    // 解析键值对
+    if (trimmedLine.contains(':') && !trimmedLine.startsWith('}')) {
       final colonIndex = trimmedLine.indexOf(':');
       if (colonIndex > 0) {
-        final key = trimmedLine.substring(1, colonIndex - 1);
-        final valueStart = trimmedLine.indexOf("'", colonIndex + 1);
-        final valueEnd = trimmedLine.lastIndexOf("'");
-        if (valueStart > 0 && valueEnd > valueStart) {
-          final value = trimmedLine.substring(valueStart + 1, valueEnd);
-          messages[key] = value;
+        // 提取键名
+        String key = trimmedLine.substring(0, colonIndex).trim();
+        key = key.replaceAll(RegExp(r'''['"`]'''), '');
+
+        // 提取值
+        String value = trimmedLine.substring(colonIndex + 1).trim();
+        if (value.endsWith(',')) {
+          value = value.substring(0, value.length - 1);
         }
+
+        // 移除引号
+        if ((value.startsWith("'") && value.endsWith("'")) ||
+            (value.startsWith('"') && value.endsWith('"'))) {
+          value = value.substring(1, value.length - 1);
+        }
+
+        // 处理多行字符串
+        if (value.endsWith('\\')) {
+          // 处理多行字符串的情况
+          value = value.substring(0, value.length - 1);
+        }
+
+        messages[key] = value;
       }
     }
   }
@@ -97,7 +139,7 @@ String convertToArb(Map<String, dynamic> messages, String locale) {
   buffer.writeln('{');
   buffer.writeln('  "@@locale": "$locale",');
   buffer.writeln('  "@@last_modified": "${DateTime.now().toIso8601String()}",');
-  buffer.writeln('');
+  buffer.writeln();
 
   // 转换消息
   final entries = messages.entries.toList();
@@ -106,13 +148,15 @@ String convertToArb(Map<String, dynamic> messages, String locale) {
     final key = entry.key;
     final value = entry.value.toString();
 
-    // 处理占位符
+    // 处理占位符和转义
     final processedValue = processPlaceholders(value);
 
-    buffer.writeln('  "$key": "$processedValue"');
+    buffer.write('  "$key": "$processedValue"');
 
     if (i < entries.length - 1) {
       buffer.writeln(',');
+    } else {
+      buffer.writeln();
     }
   }
 
@@ -121,78 +165,21 @@ String convertToArb(Map<String, dynamic> messages, String locale) {
 }
 
 String processPlaceholders(String value) {
-  // 处理 {key} 格式的占位符
-  return value.replaceAllMapped(
+  // 处理转义字符
+  String processed = value
+      .replaceAll('\\', '\\\\') // 转义反斜杠
+      .replaceAll('"', '\\"') // 转义双引号
+      .replaceAll('\n', '\\n') // 转义换行符
+      .replaceAll('\r', '\\r') // 转义回车符
+      .replaceAll('\t', '\\t'); // 转义制表符
+
+  // 处理 {key} 格式的占位符 - 保持原格式
+  processed = processed.replaceAllMapped(
     RegExp(r'\{(\w+)\}'),
     (match) => '{${match.group(1)}}',
   );
+
+  return processed;
 }
 
-Future<void> createMainArbFile(Directory targetDir) async {
-  final mainArbFile = File('${targetDir.path}/app_en.arb');
 
-  final mainContent =
-      '''{
-  "@@locale": "en",
-  "@@last_modified": "${DateTime.now().toIso8601String()}",
-  
-  "appTitle": "Redis Studio",
-  "newConnection": "New Connection",
-  "editConnection": "Edit Connection",
-  "deleteConnection": "Delete Connection",
-  "closeConnection": "Close Connection",
-  "refreshConnection": "Refresh",
-  "disconnect": "Disconnect",
-  "connect": "Connect",
-  "testConnection": "Test Connection",
-  "connectionName": "Connection Name",
-  "host": "Host",
-  "port": "Port",
-  "password": "Password (Optional)",
-  "database": "Database",
-  "connectionSuccess": "Connection Successful",
-  "connectionFailed": "Connection Failed",
-  "connectionError": "Connection Error",
-  "redisNotConnected": "Redis not connected",
-  "redisDisconnected": "Redis connection disconnected",
-  "pleaseConnectFirst": "Please connect to Redis server first",
-  "keys": "Keys",
-  "refresh": "Refresh",
-  "loading": "Loading...",
-  "noKeys": "No keys found",
-  "deleteKey": "Delete Key",
-  "confirmDelete": "Confirm Delete",
-  "confirmDeleteKey": "Are you sure you want to delete key "{key}"?",
-  "deleteSuccess": "Delete successful",
-  "deleteFailed": "Delete failed",
-  "commandLine": "Command Line",
-  "monitor": "Monitor",
-  "settings": "Settings",
-  "help": "Help",
-  "cancel": "Cancel",
-  "save": "Save",
-  "close": "Close",
-  "light": "Light",
-  "dark": "Dark",
-  "system": "System",
-  "theme": "Theme",
-  "scale": "Scale",
-  "language": "Language",
-  "about": "About",
-  "version": "Version",
-  "connected": "Connected",
-  "disconnected": "Disconnected",
-  "connecting": "Connecting...",
-  "testing": "Testing...",
-  "testSuccess": "Test successful",
-  "testFailed": "Test failed",
-  "invalidPort": "Invalid port number (1-65535)",
-  "invalidDatabase": "Invalid database number (>= 0)",
-  "connectionNameRequired": "Connection name is required",
-  "hostRequired": "Host is required",
-  "portRequired": "Port is required",
-  "databaseRequired": "Database number is required"
-}''';
-
-  await mainArbFile.writeAsString(mainContent);
-}

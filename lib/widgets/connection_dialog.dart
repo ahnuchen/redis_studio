@@ -100,6 +100,9 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
 
   RedisConnection _buildConnection() {
     return RedisConnection(
+      id:
+          widget.connection?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       host: _hostController.text.trim(),
       port: int.parse(_portController.text.trim()),

@@ -1,27 +1,36 @@
 import 'package:get/get.dart';
 import '../services/redis_service.dart';
+import '../models/redis_key.dart';
+import '../models/redis_value.dart';
 
 class RedisController extends GetxController {
   final RedisService _redisService = RedisService();
-  
+
   // 响应式变量
+  final RxList<RedisConnection> _connections = <RedisConnection>[].obs;
   final Rx<RedisConnection?> _currentConnection = Rx<RedisConnection?>(null);
   final RxBool _isConnected = false.obs;
   final RxBool _isLoading = false.obs;
-  final RxList<String> _keys = <String>[].obs;
+  final RxList<RedisKey> _keys = <RedisKey>[].obs;
   final RxString _errorMessage = ''.obs;
+  final RxInt _currentDb = 0.obs;
 
   // Getters
+  List<RedisConnection> get connections => _connections;
   RedisConnection? get currentConnection => _currentConnection.value;
   bool get isConnected => _isConnected.value;
   bool get isLoading => _isLoading.value;
-  List<String> get keys => _keys;
+  List<RedisKey> get keys => _keys;
   String get errorMessage => _errorMessage.value;
+  int get currentDb => _currentDb.value;
   RedisService get redisService => _redisService;
 
   @override
   void onInit() {
     super.onInit();
+    // 加载保存的连接
+    _loadConnections();
+
     // 监听连接状态变化
     _redisService.connectionStatusStream.listen((connected) {
       _isConnected.value = connected;
@@ -38,29 +47,79 @@ class RedisController extends GetxController {
     super.onClose();
   }
 
+  // 加载保存的连接
+  void _loadConnections() {
+    // TODO: 从本地存储加载连接配置
+    // 暂时添加一些示例连接
+    _connections.addAll([
+      RedisConnection(
+        id: '1',
+        name: '本地Redis',
+        host: '127.0.0.1',
+        port: 6379,
+        password: null,
+        db: 0,
+      ),
+      RedisConnection(
+        id: '2',
+        name: '测试服务器',
+        host: '192.168.1.100',
+        port: 6379,
+        password: 'password123',
+        db: 0,
+      ),
+    ]);
+  }
+
+  // 添加连接
+  void addConnection(RedisConnection connection) {
+    _connections.add(connection);
+    // TODO: 保存到本地存储
+  }
+
+  // 更新连接
+  void updateConnection(RedisConnection connection) {
+    final index = _connections.indexWhere((c) => c.id == connection.id);
+    if (index != -1) {
+      _connections[index] = connection;
+      // TODO: 保存到本地存储
+    }
+  }
+
+  // 删除连接
+  void deleteConnection(String connectionId) {
+    _connections.removeWhere((c) => c.id == connectionId);
+    // TODO: 保存到本地存储
+  }
+
   // 连接Redis
   Future<void> connect(RedisConnection connection) async {
     try {
       _isLoading.value = true;
       _errorMessage.value = '';
-      
+
       final success = await _redisService.connect(connection);
       if (success) {
         _currentConnection.value = connection;
         _isConnected.value = true;
-        Get.snackbar(
-          '连接成功',
-          '已成功连接到 ${connection.name}',
-          snackPosition: SnackPosition.TOP,
-        );
+        _currentDb.value = connection.db;
+
+        // 更新连接的最后连接时间
+        final index = _connections.indexWhere((c) => c.id == connection.id);
+        if (index != -1) {
+          _connections[index] = connection.copyWith(
+            lastConnected: DateTime.now(),
+          );
+        }
+
+        print('连接成功: 已成功连接到 ${connection.name}');
+
+        // 加载键列表
+        await loadKeys();
       }
     } catch (e) {
       _errorMessage.value = e.toString();
-      Get.snackbar(
-        '连接失败',
-        '无法连接到Redis: ${e.toString()}',
-        snackPosition: SnackPosition.TOP,
-      );
+      print('连接失败: 无法连接到Redis: ${e.toString()}');
     } finally {
       _isLoading.value = false;
     }
@@ -74,13 +133,28 @@ class RedisController extends GetxController {
       _currentConnection.value = null;
       _isConnected.value = false;
       _keys.clear();
-      Get.snackbar(
-        '已断开',
-        'Redis连接已断开',
-        snackPosition: SnackPosition.TOP,
-      );
+      print('已断开: Redis连接已断开');
     } catch (e) {
       _errorMessage.value = e.toString();
+    } finally {
+      _isLoading.value = false;
+    }
+  }
+
+  // 切换数据库
+  Future<void> switchDatabase(int db) async {
+    if (!_isConnected.value) return;
+
+    try {
+      _isLoading.value = true;
+      final success = await _redisService.selectDatabase(db);
+      if (success) {
+        _currentDb.value = db;
+        await loadKeys();
+      }
+    } catch (e) {
+      _errorMessage.value = e.toString();
+      print('切换数据库失败: 无法切换到数据库 $db: ${e.toString()}');
     } finally {
       _isLoading.value = false;
     }
@@ -110,64 +184,55 @@ class RedisController extends GetxController {
     try {
       _isLoading.value = true;
       _errorMessage.value = '';
-      
+
       final keys = await _redisService.getKeys(pattern: pattern, count: count);
       _keys.assignAll(keys);
     } catch (e) {
       _errorMessage.value = e.toString();
-      Get.snackbar(
-        '加载失败',
-        '无法加载键列表: ${e.toString()}',
-        snackPosition: SnackPosition.TOP,
-      );
+      print('加载失败: 无法加载键列表: ${e.toString()}');
     } finally {
       _isLoading.value = false;
     }
   }
 
-  // 获取键类型
-  Future<String?> getKeyType(String key) async {
-    if (!_isConnected.value) {
-      _errorMessage.value = 'Redis未连接';
-      return null;
-    }
+  // 获取键值
+  Future<RedisValue?> getKeyValue(String key) async {
+    if (!_isConnected.value) return null;
 
     try {
-      return await _redisService.getKeyType(key);
+      return await _redisService.getKeyValue(key);
     } catch (e) {
       _errorMessage.value = e.toString();
       return null;
     }
   }
 
-  // 获取键的TTL
-  Future<int?> getKeyTTL(String key) async {
-    if (!_isConnected.value) {
-      _errorMessage.value = 'Redis未连接';
-      return null;
-    }
+  // 设置键值
+  Future<bool> setKeyValue(String key, String value, {int? ttl}) async {
+    if (!_isConnected.value) return false;
 
     try {
-      return await _redisService.getKeyTTL(key);
+      final success = await _redisService.setKeyValue(key, value, ttl: ttl);
+      if (success) {
+        await loadKeys(); // 重新加载键列表
+      }
+      return success;
     } catch (e) {
       _errorMessage.value = e.toString();
-      return null;
+      return false;
     }
   }
 
   // 删除键
   Future<bool> deleteKey(String key) async {
-    if (!_isConnected.value) {
-      _errorMessage.value = 'Redis未连接';
-      return false;
-    }
+    if (!_isConnected.value) return false;
 
     try {
       final success = await _redisService.deleteKey(key);
       if (success) {
-        _keys.remove(key);
+        _keys.removeWhere((k) => k.key == key);
         Get.snackbar(
-          '删除成功',
+          'delete_success'.tr,
           '键 $key 已删除',
           snackPosition: SnackPosition.TOP,
         );
@@ -176,7 +241,7 @@ class RedisController extends GetxController {
     } catch (e) {
       _errorMessage.value = e.toString();
       Get.snackbar(
-        '删除失败',
+        'delete_failed'.tr,
         '无法删除键: ${e.toString()}',
         snackPosition: SnackPosition.TOP,
       );
@@ -184,12 +249,9 @@ class RedisController extends GetxController {
     }
   }
 
-  // 设置键过期时间
+  // 设置键的TTL
   Future<bool> setKeyTTL(String key, int seconds) async {
-    if (!_isConnected.value) {
-      _errorMessage.value = 'Redis未连接';
-      return false;
-    }
+    if (!_isConnected.value) return false;
 
     try {
       final success = await _redisService.setKeyTTL(key, seconds);
@@ -199,28 +261,49 @@ class RedisController extends GetxController {
           '键 $key 的TTL已设置为 $seconds 秒',
           snackPosition: SnackPosition.TOP,
         );
+        await loadKeys(); // 重新加载键列表以更新TTL显示
       }
       return success;
     } catch (e) {
       _errorMessage.value = e.toString();
-      Get.snackbar(
-        '设置失败',
-        '无法设置TTL: ${e.toString()}',
-        snackPosition: SnackPosition.TOP,
-      );
       return false;
     }
   }
 
-  // 获取Redis信息
-  Future<Map<String, String>?> getInfo() async {
-    if (!_isConnected.value) {
-      _errorMessage.value = 'Redis未连接';
-      return null;
-    }
+  // 重命名键
+  Future<bool> renameKey(String oldKey, String newKey) async {
+    if (!_isConnected.value) return false;
 
     try {
-      return await _redisService.getInfo();
+      final success = await _redisService.renameKey(oldKey, newKey);
+      if (success) {
+        await loadKeys(); // 重新加载键列表
+      }
+      return success;
+    } catch (e) {
+      _errorMessage.value = e.toString();
+      return false;
+    }
+  }
+
+  // 执行Redis命令
+  Future<String?> executeCommand(String command) async {
+    if (!_isConnected.value) return null;
+
+    try {
+      return await _redisService.executeCommand(command);
+    } catch (e) {
+      _errorMessage.value = e.toString();
+      return null;
+    }
+  }
+
+  // 获取Redis信息
+  Future<Map<String, dynamic>?> getRedisInfo() async {
+    if (!_isConnected.value) return null;
+
+    try {
+      return await _redisService.getRedisInfo();
     } catch (e) {
       _errorMessage.value = e.toString();
       return null;
