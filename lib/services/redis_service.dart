@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import '../models/redis_key.dart';
 import '../models/redis_value.dart';
 // import 'package:redis/redis.dart'; // 暂时注释掉，使用模拟实现
@@ -262,6 +261,16 @@ class RedisService {
         'total_connections_received': '4',
         'total_commands_processed': '197',
       };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<int?> getKeyTTL(String key) async {
+    try {
+      // 模拟获取TTL
+      await Future.delayed(const Duration(milliseconds: 50));
+      return _getRandomTTL();
     } catch (e) {
       return null;
     }

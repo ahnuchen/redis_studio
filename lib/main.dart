@@ -1,5 +1,5 @@
-import 'package:fluent_ui/fluent_ui.dart' hide PopupMenuButton, PopupMenuItem;
-import 'package:flutter/material.dart' show PopupMenuButton, PopupMenuItem;
+import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/material.dart' as material show PopupMenuButton, PopupMenuItem;
 import 'package:get/get.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,8 +8,8 @@ import 'controllers/redis_controller.dart';
 import 'controllers/theme_controller.dart';
 import 'controllers/language_controller.dart';
 import 'widgets/connection_dialog.dart';
-
 import 'widgets/settings_page.dart';
+import 'widgets/main_layout.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,16 +28,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeController themeController = Get.find<ThemeController>();
-    final LanguageController languageController =
-        Get.find<LanguageController>();
+    final LanguageController languageController = Get.find<LanguageController>();
 
     return ScreenUtilInit(
       designSize: const Size(1920, 1080),
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return Obx(() {
-          return FluentApp(
+        return GetBuilder<ThemeController>(
+          builder: (themeController) => FluentApp(
             title: 'Redis Studio',
             debugShowCheckedModeBanner: false,
             theme: FluentThemeData(
@@ -75,9 +74,9 @@ class MyApp extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            home: const MainPage(),
-          );
-        });
+            home: const MainLayout(),
+          ),
+        );
       },
     );
   }
@@ -88,33 +87,27 @@ class MainPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final RedisController redisController = Get.find<RedisController>();
-
     return NavigationView(
       appBar: NavigationAppBar(
         title: const Text('Redis Studio'),
         actions: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Obx(() {
-              final ThemeController themeController =
-                  Get.find<ThemeController>();
-              return IconButton(
+            GetBuilder<ThemeController>(
+              builder: (themeController) => IconButton(
                 icon: Icon(
                   themeController.currentTheme == ThemeMode.light
                       ? FluentIcons.contrast
                       : FluentIcons.brightness,
                 ),
                 onPressed: () => themeController.toggleTheme(),
-              );
-            }),
-            IconButton(
-              icon: const Icon(FluentIcons.globe),
-              onPressed: () {
-                final LanguageController languageController =
-                    Get.find<LanguageController>();
-                languageController.toggleLanguage();
-              },
+              ),
+            ),
+            GetBuilder<LanguageController>(
+              builder: (languageController) => IconButton(
+                icon: const Icon(FluentIcons.globe),
+                onPressed: () => languageController.toggleLanguage(),
+              ),
             ),
           ],
         ),
@@ -125,24 +118,24 @@ class MainPage extends StatelessWidget {
         items: [
           PaneItem(
             icon: const Icon(FluentIcons.database),
-            title: Text('newConnection'.tr),
+            title: Text('new_connection'),
             body: const ConnectionsPage(),
           ),
           PaneItem(
             icon: const Icon(FluentIcons.command_prompt),
-            title: Text('commandLine'.tr),
+            title: Text('redis_console'),
             body: const CliPage(),
           ),
           PaneItem(
             icon: const Icon(FluentIcons.chart),
-            title: Text('monitor'.tr),
+            title: Text('redis_status'),
             body: const MonitorPage(),
           ),
         ],
         footerItems: [
           PaneItem(
             icon: const Icon(FluentIcons.settings),
-            title: Text('settings'.tr),
+            title: Text('settings'),
             body: const SettingsPage(),
           ),
         ],
@@ -157,17 +150,15 @@ class ConnectionsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final RedisController redisController = Get.find<RedisController>();
-
     return ScaffoldPage(
       header: PageHeader(
-        title: Text('newConnection'.tr),
+        title: const Text('new_connection'),
         commandBar: CommandBar(
           primaryItems: [
             CommandBarButton(
               onPressed: () => _showConnectionDialog(context),
               icon: const Icon(FluentIcons.add),
-              label: Text('newConnection'.tr),
+              label: const Text('new_connection'),
             ),
           ],
         ),
@@ -230,24 +221,24 @@ class ConnectionsPage extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   const SizedBox(width: 8),
-                  PopupMenuButton<String>(
+                  material.PopupMenuButton<String>(
                     icon: const Icon(FluentIcons.more),
                     onSelected: (value) =>
                         _handleConnectionAction(context, connection, value),
                     itemBuilder: (context) => [
-                      PopupMenuItem(
+                      material.PopupMenuItem(
                         value: 'connect',
                         child: Text(
-                          isConnected ? 'disconnect'.tr : 'connect'.tr,
+                          isConnected ? 'close' : 'open',
                         ),
                       ),
-                      PopupMenuItem(
+                      material.PopupMenuItem(
                         value: 'edit',
-                        child: Text('editConnection'.tr),
+                        child: Text('edit_connection'),
                       ),
-                      PopupMenuItem(
+                      material.PopupMenuItem(
                         value: 'delete',
-                        child: Text('deleteConnection'.tr),
+                        child: Text('del_connection'),
                       ),
                     ],
                   ),
@@ -303,7 +294,7 @@ class ConnectionsPage extends StatelessWidget {
                 const SizedBox(width: 8),
                 Button(
                   onPressed: () => _showConnectionDialog(context),
-                  child: Text('addNewKey'.tr),
+                  child: const Text('add_new_key'),
                 ),
               ],
             ),
@@ -312,7 +303,7 @@ class ConnectionsPage extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: TextFormBox(
-              placeholder: 'key_to_search'.tr,
+              placeholder: 'key_to_search',
               suffix: IconButton(
                 icon: const Icon(FluentIcons.search),
                 onPressed: () {
@@ -332,15 +323,15 @@ class ConnectionsPage extends StatelessWidget {
                   leading: Icon(_getKeyTypeIcon(key.type)),
                   title: Text(key.key),
                   subtitle: Text('${key.type} • ${key.ttlText}'),
-                  trailing: PopupMenuButton<String>(
+                  trailing: material.PopupMenuButton<String>(
                     icon: const Icon(FluentIcons.more),
                     onSelected: (value) =>
                         _handleKeyAction(context, key, value),
                     itemBuilder: (context) => [
-                      PopupMenuItem(value: 'open', child: Text('open'.tr)),
-                      PopupMenuItem(
+                      material.PopupMenuItem(value: 'open', child: const Text('open')),
+                      material.PopupMenuItem(
                         value: 'delete',
-                        child: Text('deleteKey'.tr),
+                        child: const Text('del_connection'),
                       ),
                     ],
                   ),
@@ -425,7 +416,7 @@ class CliPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScaffoldPage(
-      header: PageHeader(title: Text('commandLine'.tr)),
+      header: PageHeader(title: const Text('redis_console')),
       content: _buildContent(context),
     );
   }
@@ -435,11 +426,11 @@ class CliPage extends StatelessWidget {
 
     return Obx(() {
       if (redisController.currentConnection == null) {
-        return Center(child: Text('pleaseConnectFirst'.tr));
+        return const Center(child: Text('Please connect first'));
       }
 
       if (!redisController.isConnected) {
-        return Center(child: Text('redisDisconnected'.tr));
+        return const Center(child: Text('Redis disconnected'));
       }
 
       return Center(child: Text('命令行页面 - 开发中...'));
@@ -454,7 +445,7 @@ class MonitorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScaffoldPage(
-      header: PageHeader(title: Text('monitor'.tr)),
+      header: PageHeader(title: const Text('redis_status')),
       content: _buildContent(context),
     );
   }
@@ -464,11 +455,11 @@ class MonitorPage extends StatelessWidget {
 
     return Obx(() {
       if (redisController.currentConnection == null) {
-        return Center(child: Text('pleaseConnectFirst'.tr));
+        return const Center(child: Text('Please connect first'));
       }
 
       if (!redisController.isConnected) {
-        return Center(child: Text('redisDisconnected'.tr));
+        return const Center(child: Text('Redis disconnected'));
       }
 
       return Center(child: Text('监控页面 - 开发中...'));

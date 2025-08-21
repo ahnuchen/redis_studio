@@ -55,10 +55,10 @@ class RedisKey {
     final minutes = (ttl % 3600) ~/ 60;
     final seconds = ttl % 60;
 
-    if (days > 0) return '${days}天${hours}小时';
-    if (hours > 0) return '${hours}小时${minutes}分钟';
-    if (minutes > 0) return '${minutes}分钟${seconds}秒';
-    return '${seconds}秒';
+    if (days > 0) return '$days天${hours}小时';
+    if (hours > 0) return '$hours小时${minutes}分钟';
+    if (minutes > 0) return '$minutes分钟${seconds}秒';
+    return '$seconds秒';
   }
 
   // 获取类型图标

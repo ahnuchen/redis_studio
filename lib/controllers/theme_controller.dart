@@ -113,11 +113,11 @@ class ThemeController extends GetxController {
   String getThemeModeName() {
     switch (_currentTheme.value) {
       case ThemeMode.light:
-        return 'light'.tr;
+        return 'light';
       case ThemeMode.dark:
-        return 'dark'.tr;
+        return 'dark';
       case ThemeMode.system:
-        return 'system'.tr;
+        return 'system';
     }
   }
 }

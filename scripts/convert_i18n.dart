@@ -1,8 +1,7 @@
 import 'dart:io';
-import 'dart:convert';
 
 void main() async {
-  print('开始转换多语言文件...');
+  // debugPrint('开始转换多语言文件...');
 
   // 定义语言映射
   final languageMap = {
@@ -36,16 +35,16 @@ void main() async {
     final targetFile = File('${targetDir.path}/app_${entry.value}.arb');
 
     if (await sourceFile.exists()) {
-      print('转换 ${entry.key} -> ${entry.value}');
+      // debugPrint('转换 ${entry.key} -> ${entry.value}');
       await convertLanguageFile(sourceFile, targetFile, entry.value);
     } else {
-      print('警告: 源文件不存在 ${sourceFile.path}');
+      // debugPrint('警告: 源文件不存在 ${sourceFile.path}');
     }
   }
 
   
 
-  print('转换完成！');
+  // debugPrint('转换完成！');
 }
 
 Future<void> convertLanguageFile(

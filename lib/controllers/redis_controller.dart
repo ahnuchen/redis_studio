@@ -112,14 +112,14 @@ class RedisController extends GetxController {
           );
         }
 
-        print('连接成功: 已成功连接到 ${connection.name}');
+        // debugPrint('连接成功: 已成功连接到 ${connection.name}');
 
         // 加载键列表
         await loadKeys();
       }
     } catch (e) {
       _errorMessage.value = e.toString();
-      print('连接失败: 无法连接到Redis: ${e.toString()}');
+      // debugPrint('连接失败: 无法连接到Redis: ${e.toString()}');
     } finally {
       _isLoading.value = false;
     }
@@ -133,7 +133,7 @@ class RedisController extends GetxController {
       _currentConnection.value = null;
       _isConnected.value = false;
       _keys.clear();
-      print('已断开: Redis连接已断开');
+      // debugPrint('已断开: Redis连接已断开');
     } catch (e) {
       _errorMessage.value = e.toString();
     } finally {
@@ -154,7 +154,7 @@ class RedisController extends GetxController {
       }
     } catch (e) {
       _errorMessage.value = e.toString();
-      print('切换数据库失败: 无法切换到数据库 $db: ${e.toString()}');
+      // debugPrint('切换数据库失败: 无法切换到数据库 $db: ${e.toString()}');
     } finally {
       _isLoading.value = false;
     }
@@ -189,7 +189,7 @@ class RedisController extends GetxController {
       _keys.assignAll(keys);
     } catch (e) {
       _errorMessage.value = e.toString();
-      print('加载失败: 无法加载键列表: ${e.toString()}');
+      // debugPrint('加载失败: 无法加载键列表: ${e.toString()}');
     } finally {
       _isLoading.value = false;
     }
@@ -201,6 +201,18 @@ class RedisController extends GetxController {
 
     try {
       return await _redisService.getKeyValue(key);
+    } catch (e) {
+      _errorMessage.value = e.toString();
+      return null;
+    }
+  }
+
+  // 获取键的TTL
+  Future<int?> getKeyTTL(String key) async {
+    if (!_isConnected.value) return null;
+
+    try {
+      return await _redisService.getKeyTTL(key);
     } catch (e) {
       _errorMessage.value = e.toString();
       return null;

@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:get/get.dart';
 import '../controllers/redis_controller.dart';
+import '../models/redis_key.dart';
 
 class KeysPage extends StatefulWidget {
   const KeysPage({super.key});
@@ -33,7 +34,7 @@ class _KeysPageState extends State<KeysPage> {
 
     return ScaffoldPage(
       header: PageHeader(
-        title: Text('keys'.tr),
+        title: const Text('keys'),
         commandBar: CommandBar(
           primaryItems: [
             CommandBarButton(
@@ -41,12 +42,12 @@ class _KeysPageState extends State<KeysPage> {
                   ? () => redisController.loadKeys(pattern: _searchPattern)
                   : null,
               icon: const Icon(FluentIcons.refresh),
-              label: Text('refresh'.tr),
+              label: const Text('refresh'),
             ),
             CommandBarButton(
               onPressed: () => _showNewKeyDialog(context),
               icon: const Icon(FluentIcons.add),
-              label: Text('newKey'.tr),
+              label: const Text('add_new_key'),
             ),
           ],
         ),
@@ -60,11 +61,11 @@ class _KeysPageState extends State<KeysPage> {
 
     return Obx(() {
       if (redisController.currentConnection == null) {
-        return Center(child: Text('pleaseConnectFirst'.tr));
+        return const Center(child: Text('Please connect to Redis first'));
       }
 
       if (!redisController.isConnected) {
-        return Center(child: Text('redisDisconnected'.tr));
+        return const Center(child: Text('Redis is disconnected'));
       }
 
       if (redisController.isLoading) {
@@ -74,7 +75,7 @@ class _KeysPageState extends State<KeysPage> {
             children: [
               const ProgressRing(),
               const SizedBox(height: 16),
-              Text('loading'.tr),
+              const Text('Loading...'),
             ],
           ),
         );
@@ -97,15 +98,15 @@ class _KeysPageState extends State<KeysPage> {
               onChanged: (index) => setState(() => _selectedTabIndex = index),
               tabs: [
                 Tab(
-                  text: Text('listView'.tr),
+                  text: const Text('List View'),
                   body: _buildListView(redisController),
                 ),
                 Tab(
-                  text: Text('treeView'.tr),
+                  text: const Text('Tree View'),
                   body: _buildTreeView(redisController),
                 ),
                 Tab(
-                  text: Text('tableView'.tr),
+                  text: const Text('Table View'),
                   body: _buildTableView(redisController),
                 ),
               ],
@@ -143,7 +144,7 @@ class _KeysPageState extends State<KeysPage> {
             ToggleSwitch(
               checked: _autoRefresh,
               onChanged: (value) => setState(() => _autoRefresh = value),
-              content: Text('autoRefresh'.tr),
+              content: const Text('Auto Refresh'),
             ),
           ],
         ),
@@ -159,7 +160,7 @@ class _KeysPageState extends State<KeysPage> {
           children: [
             Icon(FluentIcons.timer, size: 16),
             const SizedBox(width: 8),
-            Text('autoRefresh'.tr),
+            const Text('Auto Refresh'),
             const Spacer(),
             ToggleSwitch(
               checked: _autoRefresh,
@@ -173,7 +174,7 @@ class _KeysPageState extends State<KeysPage> {
 
   Widget _buildListView(RedisController redisController) {
     if (redisController.keys.isEmpty) {
-      return Center(child: Text('noKeys'.tr));
+      return const Center(child: Text('No keys found'));
     }
 
     return ListView.builder(
@@ -203,7 +204,7 @@ class _KeysPageState extends State<KeysPage> {
 
   Widget _buildTreeView(RedisController redisController) {
     if (redisController.keys.isEmpty) {
-      return Center(child: Text('noKeys'.tr));
+      return const Center(child: Text('No keys found'));
     }
 
     // 按前缀分组
@@ -246,7 +247,7 @@ class _KeysPageState extends State<KeysPage> {
 
   Widget _buildTableView(RedisController redisController) {
     if (redisController.keys.isEmpty) {
-      return Center(child: Text('noKeys'.tr));
+      return const Center(child: Text('No keys found'));
     }
 
     return ListView.builder(
@@ -262,7 +263,7 @@ class _KeysPageState extends State<KeysPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 FutureBuilder<int?>(
-                  future: redisController.getKeyTTL(key),
+                  future: redisController.getKeyTTL(key.key),
                   builder: (context, snapshot) {
                     final ttl = snapshot.data ?? -1;
                     return Text(_formatTTL(ttl));
@@ -313,16 +314,16 @@ class _KeysPageState extends State<KeysPage> {
     final hours = (ttl % 86400) ~/ 3600;
     final minutes = (ttl % 3600) ~/ 60;
 
-    if (days > 0) return '${days}天${hours}小时';
-    if (hours > 0) return '${hours}小时${minutes}分钟';
-    return '${minutes}分钟';
+    if (days > 0) return '$days天${hours}小时';
+    if (hours > 0) return '$hours小时${minutes}分钟';
+    return '$minutes分钟';
   }
 
   void _showNewKeyDialog(BuildContext context) {
     showDialog(
       context: context,
       builder: (context) => ContentDialog(
-        title: Text('newKey'.tr),
+        title: const Text('New Key'),
         content: const SizedBox(
           width: 400,
           child: Column(
@@ -333,14 +334,14 @@ class _KeysPageState extends State<KeysPage> {
         actions: [
           Button(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('cancel'.tr),
+            child: const Text('Close'),
           ),
           FilledButton(
             onPressed: () {
               // TODO: 实现新建键
               Navigator.of(context).pop();
             },
-            child: Text('create'.tr),
+            child: const Text('Create'),
           ),
         ],
       ),
@@ -351,12 +352,12 @@ class _KeysPageState extends State<KeysPage> {
     showDialog(
       context: context,
       builder: (context) => ContentDialog(
-        title: Text('confirmDelete'.tr),
-        content: Text('confirmDeleteKey'.trParams({'key': key})),
+        title: const Text('Confirm Delete'),
+        content: Text('Delete key $key?'),
         actions: [
           Button(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('cancel'.tr),
+            child: const Text('Close'),
           ),
           FilledButton(
             onPressed: () {
@@ -364,7 +365,7 @@ class _KeysPageState extends State<KeysPage> {
               redisController.deleteKey(key);
               Navigator.of(context).pop();
             },
-            child: Text('deleteKey'.tr),
+            child: const Text('Delete Key'),
           ),
         ],
       ),
