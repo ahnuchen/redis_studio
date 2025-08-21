@@ -38,7 +38,7 @@ class _KeysPageState extends State<KeysPage> {
         commandBar: CommandBar(
           primaryItems: [
             CommandBarButton(
-              onPressed: redisController.isConnected
+              onPressed: redisController.isConnected.value
                   ? () => redisController.loadKeys(pattern: _searchPattern)
                   : null,
               icon: const Icon(FluentIcons.refresh),
@@ -60,15 +60,15 @@ class _KeysPageState extends State<KeysPage> {
     final redisController = Get.find<RedisController>();
 
     return Obx(() {
-      if (redisController.currentConnection == null) {
+      if (redisController.currentConnection.value == null) {
         return const Center(child: Text('Please connect to Redis first'));
       }
 
-      if (!redisController.isConnected) {
+      if (!redisController.isConnected.value) {
         return const Center(child: Text('Redis is disconnected'));
       }
 
-      if (redisController.isLoading) {
+      if (redisController.isLoading.value) {
         return Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -374,6 +374,19 @@ class _KeysPageState extends State<KeysPage> {
 
   void _openKeyDetail(BuildContext context, String key) {
     // TODO: 打开键值详情页面
-    Get.snackbar('打开键值', '打开键值: $key');
+    displayInfoBar(
+      context,
+      builder: (context, close) {
+        return InfoBar(
+          title: const Text('打开键值'),
+          content: Text('打开键值: $key'),
+          severity: InfoBarSeverity.info,
+          action: IconButton(
+            icon: const Icon(FluentIcons.clear),
+            onPressed: close,
+          ),
+        );
+      },
+    );
   }
 }

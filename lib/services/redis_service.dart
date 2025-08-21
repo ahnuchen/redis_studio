@@ -1,79 +1,8 @@
 import 'dart:async';
 import '../models/redis_key.dart';
 import '../models/redis_value.dart';
+import '../models/redis_connection.dart';
 // import 'package:redis/redis.dart'; // 暂时注释掉，使用模拟实现
-
-class RedisConnection {
-  final String id;
-  final String name;
-  final String host;
-  final int port;
-  final String? password;
-  final int db;
-  final bool isConnected;
-  final DateTime? lastConnected;
-
-  RedisConnection({
-    required this.id,
-    required this.name,
-    required this.host,
-    required this.port,
-    this.password,
-    this.db = 0,
-    this.isConnected = false,
-    this.lastConnected,
-  });
-
-  RedisConnection copyWith({
-    String? id,
-    String? name,
-    String? host,
-    int? port,
-    String? password,
-    int? db,
-    bool? isConnected,
-    DateTime? lastConnected,
-  }) {
-    return RedisConnection(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      host: host ?? this.host,
-      port: port ?? this.port,
-      password: password ?? this.password,
-      db: db ?? this.db,
-      isConnected: isConnected ?? this.isConnected,
-      lastConnected: lastConnected ?? this.lastConnected,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'host': host,
-      'port': port,
-      'password': password,
-      'db': db,
-      'isConnected': isConnected,
-      'lastConnected': lastConnected?.toIso8601String(),
-    };
-  }
-
-  factory RedisConnection.fromJson(Map<String, dynamic> json) {
-    return RedisConnection(
-      id: json['id'],
-      name: json['name'],
-      host: json['host'],
-      port: json['port'],
-      password: json['password'],
-      db: json['db'] ?? 0,
-      isConnected: json['isConnected'] ?? false,
-      lastConnected: json['lastConnected'] != null
-          ? DateTime.parse(json['lastConnected'])
-          : null,
-    );
-  }
-}
 
 class RedisService {
   RedisConnection? _currentConnection;
@@ -85,8 +14,7 @@ class RedisService {
   int _currentDb = 0;
   int get currentDb => _currentDb;
 
-  bool get isConnected =>
-      _client != null && _currentConnection?.isConnected == true;
+  bool get isConnected => _client != null && _currentConnection != null;
 
   final StreamController<bool> _connectionStatusController =
       StreamController<bool>.broadcast();
@@ -99,10 +27,7 @@ class RedisService {
       // 模拟连接成功
       await Future.delayed(const Duration(milliseconds: 500));
 
-      _currentConnection = connection.copyWith(
-        isConnected: true,
-        lastConnected: DateTime.now(),
-      );
+      _currentConnection = connection.copyWith(lastConnected: DateTime.now());
 
       _client = _currentConnection;
       _currentDb = connection.db;
@@ -119,7 +44,7 @@ class RedisService {
       _client = null;
 
       if (_currentConnection != null) {
-        _currentConnection = _currentConnection!.copyWith(isConnected: false);
+        _currentConnection = _currentConnection!;
       }
 
       _connectionStatusController.add(false);

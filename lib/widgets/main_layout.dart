@@ -1,74 +1,46 @@
-import 'package:flutter/material.dart' hide IconButton, ListTile, Card, showDialog, PopupMenuButton, PopupMenuItem, Colors;
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:get/get.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../models/redis_connection.dart';
 
 import '../controllers/redis_controller.dart';
 import '../controllers/theme_controller.dart';
 import '../controllers/language_controller.dart';
-import 'split_view_layout.dart';
-import 'keys_page.dart';
+import 'connection_dialog.dart';
+import 'settings_page.dart';
 
-class MainLayout extends StatefulWidget {
+class MainLayout extends StatelessWidget {
   const MainLayout({super.key});
 
   @override
-  State<MainLayout> createState() => _MainLayoutState();
+  Widget build(BuildContext context) {
+    return const MainPage();
+  }
 }
 
-class _MainLayoutState extends State<MainLayout> {
-  int _selectedTabIndex = 0;
-  final List<Widget> _tabs = [];
-  final List<String> _tabNames = [];
-
-  @override
-  void initState() {
-    super.initState();
-    // Initialize with default tabs
-    _addTab('Keys', const KeysPage());
-    _addTab('Monitor', const MonitorPanel());
-  }
-
-  void _addTab(String name, Widget content) {
-    setState(() {
-      _tabs.add(content);
-      _tabNames.add(name);
-    });
-  }
-
-  void _closeTab(int index) {
-    setState(() {
-      if (index > 0) { // Don't close the first two tabs
-        _tabs.removeAt(index);
-        _tabNames.removeAt(index);
-        if (_selectedTabIndex >= _tabs.length) {
-          _selectedTabIndex = _tabs.length - 1;
-        }
-      }
-    });
-  }
+class MainPage extends StatelessWidget {
+  const MainPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldPage(
-      header: PageHeader(
+    return NavigationView(
+      appBar: NavigationAppBar(
         title: const Text('Redis Studio'),
-        commandBar: CommandBar(
-          primaryItems: [
-            CommandBarButton(
-              icon: GetBuilder<ThemeController>(
-                builder: (themeController) => Icon(
-                  themeController.currentTheme == ThemeMode.light
+        actions: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Obx(
+              () => IconButton(
+                icon: Icon(
+                  Get.find<ThemeController>().currentTheme.value ==
+                          ThemeMode.light
                       ? FluentIcons.contrast
                       : FluentIcons.brightness,
                 ),
+                onPressed: () => Get.find<ThemeController>().toggleTheme(),
               ),
-              onPressed: () {
-                final themeController = Get.find<ThemeController>();
-                themeController.toggleTheme();
-              },
             ),
-            CommandBarButton(
+            IconButton(
               icon: const Icon(FluentIcons.globe),
               onPressed: () {
                 final languageController = Get.find<LanguageController>();
@@ -78,244 +50,336 @@ class _MainLayoutState extends State<MainLayout> {
           ],
         ),
       ),
-      content: SplitViewLayout(
-        leftPanel: const LeftPanel(),
-        rightPanel: RightPanel(
-          selectedIndex: _selectedTabIndex,
-          onTabChanged: (index) => setState(() => _selectedTabIndex = index),
-          tabs: _tabs,
-          tabNames: _tabNames,
-          onCloseTab: _closeTab,
-        ),
+      pane: NavigationPane(
+        selected: 0,
+        onChanged: (index) {},
+        items: [
+          PaneItem(
+            icon: const Icon(FluentIcons.database),
+            title: const Text('new_connection'),
+            body: const ConnectionsPage(),
+          ),
+          PaneItem(
+            icon: const Icon(FluentIcons.command_prompt),
+            title: const Text('redis_console'),
+            body: const CliPage(),
+          ),
+          PaneItem(
+            icon: const Icon(FluentIcons.chart),
+            title: const Text('redis_status'),
+            body: const MonitorPage(),
+          ),
+        ],
+        footerItems: [
+          PaneItem(
+            icon: const Icon(FluentIcons.settings),
+            title: const Text('settings'),
+            body: const SettingsPage(),
+          ),
+        ],
       ),
     );
   }
 }
 
-class LeftPanel extends StatelessWidget {
-  const LeftPanel({super.key});
+// Connection management page with expanders
+class ConnectionsPage extends StatelessWidget {
+  const ConnectionsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: FluentTheme.of(context).cardColor,
-        border: Border(
-          right: BorderSide(
-            color: Colors.grey,
-            width: 1.w,
-          ),
+    return ScaffoldPage(
+      header: PageHeader(
+        title: const Text('new_connection'),
+        commandBar: CommandBar(
+          primaryItems: [
+            CommandBarButton(
+              onPressed: () => _showConnectionDialog(context),
+              icon: const Icon(FluentIcons.add),
+              label: const Text('new_connection'),
+            ),
+          ],
         ),
       ),
-      child: Column(
-        children: [
-          // Connection List
-          Container(
-            padding: EdgeInsets.all(8.w),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: Colors.grey,
-                  width: 1.w,
-                ),
+      content: _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    final RedisController redisController = Get.find<RedisController>();
+
+    return Obx(() {
+      if (redisController.connections.isEmpty) {
+        return const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(FluentIcons.database, size: 64, color: Colors.grey),
+              SizedBox(height: 16),
+              Text('暂无连接', style: TextStyle(fontSize: 18, color: Colors.grey)),
+              SizedBox(height: 8),
+              Text(
+                '点击"新建连接"添加Redis连接',
+                style: TextStyle(fontSize: 14, color: Colors.grey),
               ),
+            ],
+          ),
+        );
+      }
+
+      return ListView.builder(
+        padding: const EdgeInsets.all(16.0),
+        itemCount: redisController.connections.length,
+        itemBuilder: (context, index) {
+          final connection = redisController.connections[index];
+          final isCurrentConnection =
+              redisController.currentConnection.value == connection;
+          final isConnected =
+              isCurrentConnection && redisController.isConnected.value;
+
+          return Card(
+            margin: const EdgeInsets.only(bottom: 8.0),
+            child: Expander(
+              header: Row(
+                children: [
+                  Icon(
+                    FluentIcons.circle_fill,
+                    color: isConnected ? Colors.green : Colors.red,
+                    size: 12,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      connection.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  Text(
+                    '${connection.host}:${connection.port}',
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: const Icon(FluentIcons.more),
+                    onPressed: () {
+                      // TODO: 实现菜单功能
+                    },
+                  ),
+                ],
+              ),
+              content: isCurrentConnection && isConnected
+                  ? _buildKeyTreeView(context, connection)
+                  : const SizedBox.shrink(),
             ),
+          );
+        },
+      );
+    });
+  }
+
+  Widget _buildKeyTreeView(BuildContext context, connection) {
+    final RedisController redisController = Get.find<RedisController>();
+
+    return Obx(() {
+      if (redisController.isLoading.value) {
+        return const Center(child: ProgressRing());
+      }
+
+      if (redisController.keys.isEmpty) {
+        return const Center(
+          child: Padding(padding: EdgeInsets.all(16.0), child: Text('没有找到键')),
+        );
+      }
+
+      return Column(
+        children: [
+          // 数据库选择
+          Padding(
+            padding: const EdgeInsets.all(8.0),
             child: Row(
               children: [
-                Text(
-                  'Connections',
-                  style: FluentTheme.of(context).typography.bodyLarge,
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(FluentIcons.add),
-                  onPressed: () {
-                    // Show new connection dialog
+                const Text('数据库: '),
+                ComboBox<int>(
+                  value: redisController.currentDb.value,
+                  items: List.generate(
+                    16,
+                    (index) => ComboBoxItem<int>(
+                      value: index,
+                      child: Text('DB$index'),
+                    ),
+                  ),
+                  onChanged: (value) {
+                    if (value != null) {
+                      redisController.switchDatabase(value);
+                    }
                   },
+                ),
+                const SizedBox(width: 8),
+                Button(
+                  onPressed: () => _showConnectionDialog(context),
+                  child: const Text('add_new_key'),
                 ),
               ],
             ),
           ),
-          Expanded(
-            child: GetBuilder<RedisController>(
-              builder: (controller) => ListView.builder(
-                padding: EdgeInsets.all(8.w),
-                itemCount: controller.connections.length,
-                itemBuilder: (context, index) {
-                  final connection = controller.connections[index];
-                  return _buildConnectionItem(context, connection, controller);
+          // 搜索栏
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: TextFormBox(
+              placeholder: 'key_to_search',
+              suffix: IconButton(
+                icon: const Icon(FluentIcons.search),
+                onPressed: () {
+                  // TODO: 实现搜索功能
                 },
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildConnectionItem(BuildContext context, dynamic connection, RedisController controller) {
-    final isCurrent = controller.currentConnection == connection;
-    final isConnected = isCurrent && controller.isConnected;
-
-    return Expander(
-      header: Row(
-        children: [
-          Icon(
-            FluentIcons.circle_fill,
-            color: isConnected ? Colors.green : Colors.red,
-            size: 12.w,
-          ),
-          const SizedBox(width: 8),
+          const SizedBox(height: 8),
+          // 键列表
           Expanded(
-            child: Text(
-              connection.name,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ),
-          Text(
-            '${connection.host}:${connection.port}',
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-          const SizedBox(width: 8),
-          IconButton(
-            icon: const Icon(FluentIcons.more),
-            onPressed: () {
-              // Show context menu with fluent_ui components
-            },
-          ),
-        ],
-      ),
-      content: isCurrent && isConnected
-          ? Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Text('Database: '),
-                      ComboBox<int>(
-                        value: controller.currentDb,
-                        items: List.generate(
-                          16,
-                          (index) => ComboBoxItem<int>(
-                            value: index,
-                            child: Text('DB$index'),
-                          ),
-                        ),
-                        onChanged: (value) {
-                          if (value != null) {
-                            controller.switchDatabase(value);
-                          }
-                        },
-                      ),
-                    ],
+            child: ListView.builder(
+              itemCount: redisController.keys.length,
+              itemBuilder: (context, index) {
+                final key = redisController.keys[index];
+                return ListTile(
+                  leading: Icon(_getKeyTypeIcon(key.type)),
+                  title: Text(key.key),
+                  subtitle: Text('${key.type} • ${key.ttlText}'),
+                  trailing: IconButton(
+                    icon: const Icon(FluentIcons.more),
+                    onPressed: () {
+                      // TODO: 实现菜单功能
+                    },
                   ),
-                  const SizedBox(height: 8),
-                  const Text('Keys will appear here when connected...'),
-                ],
-              ),
-            )
-          : const SizedBox.shrink(),
-    );
-  }
-}
-
-class RightPanel extends StatelessWidget {
-  final int selectedIndex;
-  final Function(int) onTabChanged;
-  final List<Widget> tabs;
-  final List<String> tabNames;
-  final Function(int) onCloseTab;
-
-  const RightPanel({
-    super.key,
-    required this.selectedIndex,
-    required this.onTabChanged,
-    required this.tabs,
-    required this.tabNames,
-    required this.onCloseTab,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Tab bar
-        Container(
-          height: 40.h,
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: Colors.grey,
-                width: 1.w,
-              ),
+                );
+              },
             ),
           ),
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: tabs.length,
-            itemBuilder: (context, index) {
-              return _buildTab(context, index);
-            },
-          ),
-        ),
-        // Tab content
-        Expanded(
-          child: IndexedStack(
-            index: selectedIndex,
-            children: tabs,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTab(BuildContext context, int index) {
-    final isSelected = index == selectedIndex;
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: isSelected 
-              ? FluentTheme.of(context).accentColor
-              : Colors.grey,
-          width: 1.w,
-        ),
-        borderRadius: BorderRadius.circular(4.w),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextButton(
-            onPressed: () => onTabChanged(index),
-            child: Text(tabNames[index]),
-          ),
-          if (index > 1) // Allow closing tabs after the first two
-            IconButton(
-              icon: const Icon(FluentIcons.chrome_close, size: 12),
-              onPressed: () => onCloseTab(index),
-            ),
         ],
-      ),
+      );
+    });
+  }
+
+  IconData _getKeyTypeIcon(String type) {
+    switch (type.toLowerCase()) {
+      case 'string':
+        return FluentIcons.document;
+      case 'hash':
+        return FluentIcons.table;
+      case 'list':
+        return FluentIcons.list;
+      case 'set':
+        return FluentIcons.list;
+      case 'zset':
+        return FluentIcons.sort;
+      case 'stream':
+        return FluentIcons.flow;
+      default:
+        return FluentIcons.document;
+    }
+  }
+
+  void _handleConnectionAction(
+    BuildContext context,
+    RedisConnection connection,
+    String action,
+  ) {
+    final RedisController redisController = Get.find<RedisController>();
+
+    switch (action) {
+      case 'connect':
+        if (redisController.currentConnection.value == connection &&
+            redisController.isConnected.value) {
+          redisController.disconnect();
+        } else {
+          redisController.connect(connection);
+        }
+        break;
+      case 'edit':
+        // TODO: 实现编辑连接功能
+        break;
+      case 'delete':
+        // TODO: 实现删除连接功能
+        break;
+    }
+  }
+
+  void _handleKeyAction(BuildContext context, key, String action) {
+    final RedisController redisController = Get.find<RedisController>();
+
+    switch (action) {
+      case 'open':
+        // TODO: 实现打开键详情功能
+        break;
+      case 'delete':
+        redisController.deleteKey(key.key);
+        break;
+    }
+  }
+
+  void _showConnectionDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => const ConnectionDialog(),
     );
   }
 }
 
-class ConnectionsPanel extends StatelessWidget {
-  const ConnectionsPanel({super.key});
+// Command line page
+class CliPage extends StatelessWidget {
+  const CliPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Center(child: Text('Connections Panel'));
+    return ScaffoldPage(
+      header: PageHeader(title: const Text('redis_console')),
+      content: _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    final RedisController redisController = Get.find<RedisController>();
+
+    return Obx(() {
+      if (redisController.currentConnection.value == null) {
+        return const Center(child: Text('Please connect first'));
+      }
+
+      if (!redisController.isConnected.value) {
+        return const Center(child: Text('Redis disconnected'));
+      }
+
+      return const Center(child: Text('命令行页面 - 开发中...'));
+    });
   }
 }
 
-class MonitorPanel extends StatelessWidget {
-  const MonitorPanel({super.key});
+// Monitoring page
+class MonitorPage extends StatelessWidget {
+  const MonitorPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Center(child: Text('Monitor Panel'));
+    return ScaffoldPage(
+      header: PageHeader(title: const Text('redis_status')),
+      content: _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    final RedisController redisController = Get.find<RedisController>();
+
+    return Obx(() {
+      if (redisController.currentConnection.value == null) {
+        return const Center(child: Text('Please connect first'));
+      }
+
+      if (!redisController.isConnected.value) {
+        return const Center(child: Text('Redis disconnected'));
+      }
+
+      return const Center(child: Text('监控页面 - 开发中...'));
+    });
   }
 }

@@ -8,8 +8,8 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeController = Get.find<ThemeController>();
-    final languageController = Get.find<LanguageController>();
+    // final themeController = Get.find<ThemeController>();
+    // final languageController = Get.find<LanguageController>();
 
     return ScaffoldPage(
       header: PageHeader(title: Text('settings'.tr)),
@@ -38,26 +38,34 @@ class SettingsPage extends StatelessWidget {
                         children: [
                           RadioButton(
                             checked:
-                                themeController.currentTheme == ThemeMode.light,
-                            onChanged: (value) =>
-                                themeController.setThemeMode(ThemeMode.light),
+                                Get.find<ThemeController>()
+                                    .currentTheme
+                                    .value ==
+                                ThemeMode.light,
+                            onChanged: (value) => Get.find<ThemeController>()
+                                .setThemeMode(ThemeMode.light),
                             content: Text('light'.tr),
                           ),
                           const SizedBox(width: 16),
                           RadioButton(
                             checked:
-                                themeController.currentTheme == ThemeMode.dark,
-                            onChanged: (value) =>
-                                themeController.setThemeMode(ThemeMode.dark),
+                                Get.find<ThemeController>()
+                                    .currentTheme
+                                    .value ==
+                                ThemeMode.dark,
+                            onChanged: (value) => Get.find<ThemeController>()
+                                .setThemeMode(ThemeMode.dark),
                             content: Text('dark'.tr),
                           ),
                           const SizedBox(width: 16),
                           RadioButton(
                             checked:
-                                themeController.currentTheme ==
+                                Get.find<ThemeController>()
+                                    .currentTheme
+                                    .value ==
                                 ThemeMode.system,
-                            onChanged: (value) =>
-                                themeController.setThemeMode(ThemeMode.system),
+                            onChanged: (value) => Get.find<ThemeController>()
+                                .setThemeMode(ThemeMode.system),
                             content: Text('system'.tr),
                           ),
                         ],
@@ -92,23 +100,27 @@ class SettingsPage extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Slider(
-                                  value: themeController.scaleFactor,
+                                  value: Get.find<ThemeController>()
+                                      .scaleFactor
+                                      .value,
                                   min: 0.5,
                                   max: 2.0,
                                   divisions: 15,
                                   onChanged: (value) =>
-                                      themeController.setScaleFactor(value),
+                                      Get.find<ThemeController>()
+                                          .setScaleFactor(value),
                                 ),
                               ),
                               const SizedBox(width: 16),
                               Text(
-                                '${(themeController.scaleFactor * 100).round()}%',
+                                '${(Get.find<ThemeController>().scaleFactor.value * 100).round()}%',
                               ),
                             ],
                           ),
                           const SizedBox(height: 8),
                           Button(
-                            onPressed: () => themeController.resetScale(),
+                            onPressed: () =>
+                                Get.find<ThemeController>().resetScale(),
                             child: Text('Reset'),
                           ),
                         ],
@@ -139,18 +151,21 @@ class SettingsPage extends StatelessWidget {
                     Obx(
                       () => ComboBox<String>(
                         placeholder: Text('select_lang'.tr),
-                        value: languageController.getCurrentLanguageCode(),
-                        items: languageController.supportedLanguages.map((
-                          lang,
-                        ) {
-                          return ComboBoxItem<String>(
-                            value: lang['code']!,
-                            child: Text(lang['nativeName']!),
-                          );
-                        }).toList(),
+                        value: Get.find<LanguageController>()
+                            .getCurrentLanguageCode(),
+                        items: Get.find<LanguageController>().supportedLanguages
+                            .map((lang) {
+                              return ComboBoxItem<String>(
+                                value: lang['code']!,
+                                child: Text(lang['nativeName']!),
+                              );
+                            })
+                            .toList(),
                         onChanged: (value) {
                           if (value != null) {
-                            languageController.changeLanguage(value);
+                            Get.find<LanguageController>().changeLanguage(
+                              value,
+                            );
                           }
                         },
                       ),

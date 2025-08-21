@@ -1,7 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:get/get.dart';
-import '../services/redis_service.dart';
 import '../controllers/redis_controller.dart';
+import '../models/redis_connection.dart';
 
 class ConnectionDialog extends StatefulWidget {
   final RedisConnection? connection;
@@ -198,10 +198,10 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
                 () => SizedBox(
                   width: double.infinity,
                   child: Button(
-                    onPressed: _redisController.isLoading
+                    onPressed: Get.find<RedisController>().isLoading.value
                         ? null
                         : _testConnection,
-                    child: _redisController.isLoading
+                    child: Get.find<RedisController>().isLoading.value
                         ? Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [

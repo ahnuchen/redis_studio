@@ -1,11 +1,10 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:fluent_ui/fluent_ui.dart';
 
 class LanguageController extends GetxController {
-  // 当前语言
-  final Rx<Locale> _currentLocale = const Locale('zh', 'CN').obs;
-  Locale get currentLocale => _currentLocale.value;
+  // 当前语言 - 直接暴露响应式变量
+  var currentLocale = const Locale('zh', 'CN').obs;
 
   // 支持的语言列表（与ARB文件名匹配）
   final List<Map<String, String>> supportedLanguages = [
@@ -36,15 +35,15 @@ class LanguageController extends GetxController {
     if (savedLanguage != null) {
       if (savedLanguage.contains('-')) {
         final parts = savedLanguage.split('-');
-        _currentLocale.value = Locale(parts[0], parts[1]);
+        currentLocale.value = Locale(parts[0], parts[1]);
       } else {
-        _currentLocale.value = Locale(savedLanguage);
+        currentLocale.value = Locale(savedLanguage);
       }
     } else {
       // 默认使用系统语言
       final systemLocale = Get.deviceLocale;
       if (systemLocale != null) {
-        _currentLocale.value = systemLocale;
+        currentLocale.value = systemLocale;
       }
     }
   }
@@ -60,7 +59,7 @@ class LanguageController extends GetxController {
       newLocale = Locale(languageCode);
     }
 
-    _currentLocale.value = newLocale;
+    currentLocale.value = newLocale;
     Get.updateLocale(newLocale);
 
     // 保存语言设置
@@ -82,21 +81,21 @@ class LanguageController extends GetxController {
 
   // 获取语言代码
   String getCurrentLanguageCode() {
-    final countryCode = _currentLocale.value.countryCode;
+    final countryCode = currentLocale.value.countryCode;
     if (countryCode != null) {
-      return '${_currentLocale.value.languageCode}-$countryCode';
+      return '${currentLocale.value.languageCode}-$countryCode';
     }
-    return _currentLocale.value.languageCode;
+    return currentLocale.value.languageCode;
   }
 
   // 检查是否为中文
   bool get isChinese {
-    return _currentLocale.value.languageCode == 'zh';
+    return currentLocale.value.languageCode == 'zh';
   }
 
   // 检查是否为英文
   bool get isEnglish {
-    return _currentLocale.value.languageCode == 'en';
+    return currentLocale.value.languageCode == 'en';
   }
 
   // 切换语言（用于按钮点击）
