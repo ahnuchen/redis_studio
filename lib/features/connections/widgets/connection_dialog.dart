@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Checkbox, ListTile, FilledButton;
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:get/get.dart';
-import '../../../core/models/connection.dart';
+import '../../../core/models/redis_connection.dart';
 import '../controllers/connection_controller.dart';
 
 class ConnectionDialog extends StatefulWidget {
@@ -40,7 +40,7 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
       _passwordController.text = conn.password ?? '';
       _usernameController.text = conn.username ?? '';
       _databaseController.text = conn.database?.toString() ?? '0';
-      _useSSL = conn.useSSL;
+      _useSSL = conn.sslConfig?.enabled ?? false;
     } else {
       _portController.text = '6379';
       _databaseController.text = '0';
@@ -73,7 +73,7 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
         port: int.parse(_portController.text.trim()),
         password: _passwordController.text.trim().isEmpty ? null : _passwordController.text.trim(),
         database: int.tryParse(_databaseController.text.trim()),
-        useSSL: _useSSL,
+        sslConfig: SSLConfig(enabled: _useSSL),
         username: _usernameController.text.trim().isEmpty ? null : _usernameController.text.trim(),
       );
 
@@ -108,17 +108,14 @@ class _ConnectionDialogState extends State<ConnectionDialog> {
         port: int.parse(_portController.text.trim()),
         password: _passwordController.text.trim().isEmpty ? null : _passwordController.text.trim(),
         database: int.tryParse(_databaseController.text.trim()),
-        useSSL: _useSSL,
+        sslConfig: SSLConfig(enabled: _useSSL),
         username: _usernameController.text.trim().isEmpty ? null : _usernameController.text.trim(),
       );
 
       final controller = Get.find<ConnectionController>();
-      final success = await controller.connectTo(connection);
-      
-      if (success) {
-        await controller.disconnect();
-        Get.snackbar('成功', '连接测试成功！');
-      }
+      await controller.connectTo(connection);
+      await controller.disconnect();
+      Get.snackbar('成功', '连接测试成功！');
     } catch (e) {
       Get.snackbar('错误', '连接测试失败: $e');
     } finally {

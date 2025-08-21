@@ -98,6 +98,48 @@ class RedisConnection {
   String get displayName => customName ?? name;
   String get connectionString => '$host:$port';
   
+  RedisConnection copyWith({
+    String? id,
+    String? name,
+    String? host,
+    int? port,
+    String? password,
+    String? username,
+    int? database,
+    String? keySeparator,
+    String? connectionColor,
+    String? customName,
+    SSHConfig? sshConfig,
+    SSLConfig? sslConfig,
+    bool? isCluster,
+    SentinelConfig? sentinelConfig,
+    String? aclUsername,
+    String? aclPassword,
+    bool? readonlyMode,
+    bool? saveConnection,
+  }) {
+    return RedisConnection(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      host: host ?? this.host,
+      port: port ?? this.port,
+      password: password ?? this.password,
+      username: username ?? this.username,
+      database: database ?? this.database,
+      keySeparator: keySeparator ?? this.keySeparator,
+      connectionColor: connectionColor ?? this.connectionColor,
+      customName: customName ?? this.customName,
+      sshConfig: sshConfig ?? this.sshConfig,
+      sslConfig: sslConfig ?? this.sslConfig,
+      isCluster: isCluster ?? this.isCluster,
+      sentinelConfig: sentinelConfig ?? this.sentinelConfig,
+      aclUsername: aclUsername ?? this.aclUsername,
+      aclPassword: aclPassword ?? this.aclPassword,
+      readonlyMode: readonlyMode ?? this.readonlyMode,
+      saveConnection: saveConnection ?? this.saveConnection,
+    );
+  }
+  
   @override
   String toString() => connectionString;
 }

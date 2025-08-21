@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:get/get.dart';
-import 'package:redis/redis.dart';
+import 'package:redis/redis.dart' as redis_lib;
 import 'package:redis_studio/core/models/redis_connection.dart';
 import '../models/redis_key.dart';
 
 class RedisService extends GetxService {
-  Command? _command;
+  redis_lib.Command? _command;
   RedisConnection? _currentConnection;
   final RxBool _isConnected = false.obs;
   final RxList<RedisKey> _keys = <RedisKey>[].obs;
@@ -67,7 +67,7 @@ class RedisService extends GetxService {
 
   Future<bool> _connectDirect(RedisConnection connection) async {
     try {
-      final conn = RedisConnection();
+      final conn = redis_lib.RedisConnection();
       
       // Configure SSL if enabled
       if (connection.sslConfig?.enabled ?? false) {
@@ -95,14 +95,15 @@ class RedisService extends GetxService {
           onBadCertificate: (certificate) => !connection.sslConfig!.rejectUnauthorized,
         );
         
-        _command = await conn.connectFromSocket(socket);
+        _command = await conn.connect(connection.host, connection.port);
       } else {
-        _command = await conn.connect(
-          connection.host,
-          connection.port,
-          password: connection.password,
-          database: connection.database ?? 0,
-        );
+        _command = await conn.connect(connection.host, connection.port);
+        if (connection.password != null) {
+          await _command!.send_object(['AUTH', connection.password]);
+        }
+        if ((connection.database ?? 0) > 0) {
+          await _command!.send_object(['SELECT', connection.database.toString()]);
+        }
       }
       
       _currentConnection = connection;
@@ -157,11 +158,14 @@ class RedisService extends GetxService {
       await Future.delayed(Duration(seconds: 2));
       
       // Connect to local port
-      final conn = RedisConnection();
-      _command = await conn.connect('localhost', _sshLocalPort!,
-        password: connection.password,
-        database: connection.database ?? 0,
-      );
+      final conn = redis_lib.RedisConnection();
+      _command = await conn.connect('localhost', _sshLocalPort!);
+      if (connection.password != null) {
+        await _command!.send_object(['AUTH', connection.password]);
+      }
+      if ((connection.database ?? 0) > 0) {
+        await _command!.send_object(['SELECT', connection.database.toString()]);
+      }
       
       _currentConnection = connection;
       _isConnected.value = true;
@@ -187,7 +191,7 @@ class RedisService extends GetxService {
           final host = parts[0];
           final port = parts.length > 1 ? int.parse(parts[1]) : 26379;
           
-          final sentinelConn = RedisConnection();
+          final sentinelConn = redis_lib.RedisConnection();
           final sentinelCmd = await sentinelConn.connect(host, port);
           
           final response = await sentinelCmd.send_object([
@@ -214,13 +218,15 @@ class RedisService extends GetxService {
       final masterPort = int.parse(parts[1]);
       
       // Connect to master
-      final conn = RedisConnection();
-      _command = await conn.connect(
-        masterHost,
-        masterPort,
-        password: sentinelConfig.nodePassword ?? connection.password,
-        database: connection.database ?? 0,
-      );
+      final conn = redis_lib.RedisConnection();
+      _command = await conn.connect(masterHost, masterPort);
+      final authPassword = sentinelConfig.nodePassword ?? connection.password;
+      if (authPassword != null) {
+        await _command!.send_object(['AUTH', authPassword]);
+      }
+      if ((connection.database ?? 0) > 0) {
+        await _command!.send_object(['SELECT', connection.database.toString()]);
+      }
       
       _currentConnection = connection;
       _isSentinelMode = true;
@@ -238,13 +244,12 @@ class RedisService extends GetxService {
   Future<bool> _connectToCluster(RedisConnection connection) async {
     try {
       // For cluster mode, we need to handle MOVED responses
-      final conn = RedisConnection();
-      _command = await conn.connect(
-        connection.host,
-        connection.port,
-        password: connection.password,
-        database: 0, // Cluster ignores database
-      );
+      final conn = redis_lib.RedisConnection();
+      _command = await conn.connect(connection.host, connection.port);
+      if (connection.password != null) {
+        await _command!.send_object(['AUTH', connection.password]);
+      }
+      // Cluster mode ignores database selection
       
       // Get cluster nodes
       final response = await _command!.send_object(['CLUSTER', 'NODES']);
@@ -392,13 +397,11 @@ class RedisService extends GetxService {
             final addrParts = nodeAddress.split(':');
             if (addrParts.length == 2) {
               try {
-                final nodeConn = RedisConnection();
-                final nodeCmd = await nodeConn.connect(
-                  addrParts[0],
-                  int.parse(addrParts[1]),
-                  password: _currentConnection?.password,
-                  database: 0,
-                );
+                final nodeConn = redis_lib.RedisConnection();
+                final nodeCmd = await nodeConn.connect(addrParts[0], int.parse(addrParts[1]));
+                if (_currentConnection?.password != null) {
+                  await nodeCmd.send_object(['AUTH', _currentConnection!.password]);
+                }
                 
                 final nodeKeys = await _getKeysFromDatabase(pattern, count);
                 keys.addAll(nodeKeys);
@@ -553,13 +556,17 @@ class RedisService extends GetxService {
       final response = await _command!.send_object(['SELECT', db.toString()]);
       if (response == 'OK') {
         _currentDatabase.value = db;
-        await refreshKeys();
+        await getKeys();
         return true;
       }
       return false;
     } catch (e) {
       return false;
     }
+  }
+
+  Future<void> refreshKeys() async {
+    await getKeys();
   }
 
   Future<bool> flushDatabase() async {

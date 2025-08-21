@@ -132,10 +132,10 @@ class SettingsPage extends StatelessWidget {
               title: const Text('自动刷新间隔'),
               subtitle: Text('${controller.autoRefreshInterval} 秒'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: controller.autoRefresh.value 
+              onTap: controller.autoRefresh 
                   ? () => _showAutoRefreshIntervalDialog() 
                   : null,
-              enabled: controller.autoRefresh.value,
+              enabled: controller.autoRefresh,
             )),
           ],
         ),

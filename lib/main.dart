@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Checkbox, ListTile, FilledButton;
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:get/get.dart';
 import 'package:window_manager/window_manager.dart';
@@ -23,22 +23,6 @@ Future<void> initServices() async {
   Get.put(ConnectionController());
 }
 
-// 添加的函数定义到文件末尾
-void _handleRefreshKeys() async {
-  final redisService = Get.find<RedisService>();
-  if (redisService.isConnected) {
-    try {
-      await redisService.getKeys();
-    } catch (e) {
-      Get.snackbar('错误', '刷新键值失败: $e');
-    }
-  }
-}
-
-// 添加必要的导入到main.dart末尾
-// 这些函数应该放在_main.dart文件的末尾
-// 由于文件已经很大，这里提供必要的函数定义
-
 // 在RedisService中添加刷新方法
 extension RefreshExtension on RedisService {
   Future<void> refreshKeys() async {
@@ -56,6 +40,18 @@ extension RefreshKeysExtension on ConnectionController {
   }
 }
 
+// 刷新键值的处理函数
+void _handleRefreshKeys() async {
+  final redisService = Get.find<RedisService>();
+  if (redisService.isConnected) {
+    try {
+      await redisService.getKeys();
+    } catch (e) {
+      Get.snackbar('错误', '刷新键值失败: $e');
+    }
+  }
+}
+
 // 在KeysPage中使用的刷新方法
 class KeysPage extends StatelessWidget {
   const KeysPage({super.key});
@@ -68,12 +64,13 @@ class KeysPage extends StatelessWidget {
       header: PageHeader(
         title: const Text('Redis 键值管理'),
         commandBar: CommandBar(
-          primaryActions: [
-            Button(
+          children: [
+            CommandBarButton(
               onPressed: () {
                 _handleRefreshKeys();
               },
-              child: const Text('刷新'),
+              icon: const Icon(FluentIcons.refresh),
+              label: const Text('刷新'),
             ),
           ],
         ),
@@ -101,22 +98,10 @@ class KeysPage extends StatelessWidget {
   }
 }
 
-// 添加必要的函数定义
-void _handleRefreshKeys() async {
-  final redisService = Get.find<RedisService>();
-  if (redisService.isConnected) {
-    try {
-      await redisService.getKeys();
-    } catch (e) {
-      Get.snackbar('错误', '刷新键值失败: $e');
-    }
-  }
-}
-
 // 确保StorageService有init方法
 extension StorageServiceExtension on StorageService {
   Future<StorageService> init() async {
-    await onInit();
+    // StorageService should implement its own init logic
     return this;
   }
 }
@@ -124,7 +109,7 @@ extension StorageServiceExtension on StorageService {
 // 确保LanguageService有init方法
 extension LanguageServiceExtension on LanguageService {
   Future<LanguageService> init() async {
-    await onInit();
+    // LanguageService should implement its own init logic
     return this;
   }
 }

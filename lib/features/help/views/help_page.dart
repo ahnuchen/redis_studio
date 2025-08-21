@@ -101,7 +101,7 @@ class HelpPage extends StatelessWidget {
             _buildFeatureItem(
               icon: Icons.network_check,
               title: '哨兵模式',
-              title: '支持Redis Sentinel高可用连接',
+              description: '支持Redis Sentinel高可用连接',
             ),
             _buildFeatureItem(
               icon: Icons.terminal,
@@ -310,7 +310,7 @@ class HelpPage extends StatelessWidget {
 
   Widget _buildTroubleshootingItem({
     required String title,
-    required List<string> solutions,
+    required List<String> solutions,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
