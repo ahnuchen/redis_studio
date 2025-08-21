@@ -126,6 +126,15 @@ class RedisConnectionState {
   final List<RedisKey> keys;
   final int currentDatabase;
   final String? error;
+  
+  // New features
+  final List<RedisKey> openTabs;
+  final RedisKey? selectedKey;
+  final String selectedTab;
+  final List<String> consoleOutput;
+  final Map<String, String> serverInfo;
+  final Map<String, String> memoryInfo;
+  final List<int> databaseSizes;
 
   RedisConnectionState({
     this.connections = const [],
@@ -135,6 +144,13 @@ class RedisConnectionState {
     this.keys = const [],
     this.currentDatabase = 0,
     this.error,
+    this.openTabs = const [],
+    this.selectedKey,
+    this.selectedTab = 'console',
+    this.consoleOutput = const [],
+    this.serverInfo = const {},
+    this.memoryInfo = const {},
+    this.databaseSizes = const [],
   });
 
   RedisConnectionState copyWith({
@@ -145,6 +161,13 @@ class RedisConnectionState {
     List<RedisKey>? keys,
     int? currentDatabase,
     String? error,
+    List<RedisKey>? openTabs,
+    RedisKey? selectedKey,
+    String? selectedTab,
+    List<String>? consoleOutput,
+    Map<String, String>? serverInfo,
+    Map<String, String>? memoryInfo,
+    List<int>? databaseSizes,
   }) {
     return RedisConnectionState(
       connections: connections ?? this.connections,
@@ -154,6 +177,13 @@ class RedisConnectionState {
       keys: keys ?? this.keys,
       currentDatabase: currentDatabase ?? this.currentDatabase,
       error: error ?? this.error,
+      openTabs: openTabs ?? this.openTabs,
+      selectedKey: selectedKey ?? this.selectedKey,
+      selectedTab: selectedTab ?? this.selectedTab,
+      consoleOutput: consoleOutput ?? this.consoleOutput,
+      serverInfo: serverInfo ?? this.serverInfo,
+      memoryInfo: memoryInfo ?? this.memoryInfo,
+      databaseSizes: databaseSizes ?? this.databaseSizes,
     );
   }
 }
@@ -254,5 +284,107 @@ class RedisConnectionNotifier extends StateNotifier<RedisConnectionState> {
   Future<int?> getKeyTTL(String key) async {
     if (!state.isConnected) return null;
     return await _redisService.getKeyTTL(key);
+  }
+
+  // New tab management methods
+  void selectKey(RedisKey key) {
+    final updatedTabs = [...state.openTabs];
+    if (!updatedTabs.any((k) => k.key == key.key)) {
+      updatedTabs.add(key);
+    }
+    state = state.copyWith(
+      selectedKey: key,
+      selectedTab: key.key,
+      openTabs: updatedTabs,
+    );
+  }
+
+  void selectTab(String tabId) {
+    if (tabId == 'console') {
+      state = state.copyWith(selectedTab: 'console', selectedKey: null);
+    } else {
+      final key = state.openTabs.firstWhere((k) => k.key == tabId);
+      state = state.copyWith(selectedTab: tabId, selectedKey: key);
+    }
+  }
+
+  void closeTab(String tabId) {
+    final updatedTabs = state.openTabs.where((k) => k.key != tabId).toList();
+    String? newSelectedTab = state.selectedTab;
+    RedisKey? newSelectedKey = state.selectedKey;
+    
+    if (tabId == state.selectedTab) {
+      if (updatedTabs.isNotEmpty) {
+        newSelectedKey = updatedTabs.last;
+        newSelectedTab = newSelectedKey.key;
+      } else {
+        newSelectedTab = 'console';
+        newSelectedKey = null;
+      }
+    }
+    
+    state = state.copyWith(
+      openTabs: updatedTabs,
+      selectedTab: newSelectedTab,
+      selectedKey: newSelectedKey,
+    );
+  }
+
+  // Console methods
+  Future<void> executeConsoleCommand(String command) async {
+    if (!state.isConnected) {
+      state = state.copyWith(
+        consoleOutput: [...state.consoleOutput, 'Error: Not connected to Redis'],
+      );
+      return;
+    }
+
+    try {
+      final result = await _redisService.executeCommand(command);
+      state = state.copyWith(
+        consoleOutput: [
+          ...state.consoleOutput,
+          'redis-cli > $command',
+          ...result,
+          '',
+        ],
+      );
+    } catch (e) {
+      state = state.copyWith(
+        consoleOutput: [
+          ...state.consoleOutput,
+          'redis-cli > $command',
+          'Error: $e',
+          '',
+        ],
+      );
+    }
+  }
+
+  void clearConsole() {
+    state = state.copyWith(consoleOutput: []);
+  }
+
+  // Monitoring methods
+  Future<void> refreshMonitoring() async {
+    if (!state.isConnected) return;
+    
+    try {
+      final serverInfo = await _redisService.getServerInfo();
+      final memoryInfo = await _redisService.getMemoryUsage();
+      final databaseSizes = await _redisService.getDatabaseSizes();
+      
+      state = state.copyWith(
+        serverInfo: serverInfo['Server'] ?? {},
+        memoryInfo: memoryInfo,
+        databaseSizes: databaseSizes,
+      );
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+    }
+  }
+
+  Future<void> refreshKeys(String pattern) async {
+    await loadKeys(pattern: pattern);
   }
 }

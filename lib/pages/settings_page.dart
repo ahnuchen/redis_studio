@@ -31,14 +31,28 @@ class SettingsPage extends ConsumerWidget {
           Card(
             child: ListTile(
               title: const Text('Language'),
-              subtitle: Text(languageState.languageCode.toUpperCase()),
-              trailing: ToggleSwitch(
-                checked: languageState.languageCode == 'zh',
+              subtitle: Text(_getLanguageName(languageState.languageCode)),
+              trailing: ComboBox<string>(
+                value: languageState.languageCode,
+                items: const [
+                  ComboBoxItem(value: 'en', child: Text('English')),
+                  ComboBoxItem(value: 'zh', child: Text('中文')),
+                  ComboBoxItem(value: 'fr', child: Text('Français')),
+                  ComboBoxItem(value: 'de', child: Text('Deutsch')),
+                  ComboBoxItem(value: 'es', child: Text('Español')),
+                  ComboBoxItem(value: 'it', child: Text('Italiano')),
+                  ComboBoxItem(value: 'pt', child: Text('Português')),
+                  ComboBoxItem(value: 'ru', child: Text('Русский')),
+                  ComboBoxItem(value: 'ko', child: Text('한국어')),
+                  ComboBoxItem(value: 'ja', child: Text('日本語')),
+                  ComboBoxItem(value: 'vi', child: Text('Tiếng Việt')),
+                  ComboBoxItem(value: 'tr', child: Text('Türkçe')),
+                ],
                 onChanged: (value) {
-                  final newLang = value ? 'zh' : 'en';
-                  ref.read(languageProvider.notifier).setLanguage(newLang);
+                  if (value != null) {
+                    ref.read(languageProvider.notifier).setLanguage(value);
+                  }
                 },
-                content: Text(languageState.languageCode.toUpperCase()),
               ),
             ),
           ),
@@ -61,5 +75,36 @@ class SettingsPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _getLanguageName(String code) {
+    switch (code) {
+      case 'en':
+        return 'English';
+      case 'zh':
+        return '中文';
+      case 'fr':
+        return 'Français';
+      case 'de':
+        return 'Deutsch';
+      case 'es':
+        return 'Español';
+      case 'it':
+        return 'Italiano';
+      case 'pt':
+        return 'Português';
+      case 'ru':
+        return 'Русский';
+      case 'ko':
+        return '한국어';
+      case 'ja':
+        return '日本語';
+      case 'vi':
+        return 'Tiếng Việt';
+      case 'tr':
+        return 'Türkçe';
+      default:
+        return code.toUpperCase();
+    }
   }
 }

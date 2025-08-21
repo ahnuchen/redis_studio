@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "@@last_modified": "2025-08-21T14:54:14.969631",
+  "@@last_modified": "2025-08-21T19:45:05.699619",
 
   "new_connection": "Nouvelle connexion",
   "refresh_connection": "Actualiser",
@@ -90,9 +90,9 @@
   "update_downloading": "Téléchargement...",
   "update_download_progress": "Téléchargement en cours",
   "update_downloaded": "'Téléchargement de la mise à jour terminé, redémarrez l\\'application s\\'il vous plaît.",
-  "tips": "Si vous utilisez Windows, après avoir fermé l'application, attendez que l'icône du bureau soit actualisée à un état normal (environ 10 secondes), puis vous pouvez la rouvrir",
-  "mac_not_support_auto_update": "Les Mac ne supportent pas les mises à jour automatique, vous pouvez <a href=\"https://github.com/qishibo/AnotherRedisDesktopManager/releases\">télécharger</a> et réinstaller manuellement",
-  "sponsor_tips": "<br><hr><br>❤️si cela vous est utile, vous pouvez sponsoriser via <a href=\"https://apps.apple.com/app/id1516451072\">AppStore</a>, et l'AppStore le mettra automatiquement à jour pour vous.",
+  "[Tips]": "Si vous utilisez Windows, après avoir fermé l\\'application, attendez que l\\'icône du bureau soit actualisée à un état normal (environ 10 secondes), puis vous pouvez la rouvrir'",
+  "mac_not_support_auto_update": "'Les Mac ne supportent pas les mises à jour automatique, vous pouvez <a href=\"https://github.com/qishibo/AnotherRedisDesktopManager/releases\">télécharger</a> et réinstaller manuellement,",
+  "<br><hr><br>❤️si cela vous est utile, vous pouvez sponsoriser via l\<a href=https": "//apps.apple.com/app/id1516451072\">AppStore</a>, et l\\'AppStore le mettra automatiquement à jour pour vous.'",
   "font_family": "Famille de polices",
   "font_faq_title": "Instructions de configuration de polices",
   "font_faq": "'1. Plusieurs polices peuvent être paramétrées<br>",
