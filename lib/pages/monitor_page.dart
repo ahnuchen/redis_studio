@@ -1,86 +1,18 @@
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:get/get.dart';
-import '../controllers/redis_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MonitorPage extends StatelessWidget {
+class MonitorPage extends ConsumerWidget {
   const MonitorPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // 页面头部
-        Container(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            children: [
-              const Icon(FluentIcons.chart, size: 24),
-              const SizedBox(width: 8),
-              Text(
-                'monitor'.tr,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const Divider(),
-        // 页面内容
-        Expanded(child: _buildContent(context)),
-      ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ScaffoldPage(
+      header: const PageHeader(
+        title: Text('Redis Monitor'),
+      ),
+      content: const Center(
+        child: Text('Redis Monitor - Coming Soon'),
+      ),
     );
-  }
-
-  Widget _buildContent(BuildContext context) {
-    final RedisController redisController = Get.find<RedisController>();
-
-    return Obx(() {
-      if (redisController.currentConnection.value == null) {
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(FluentIcons.warning, size: 64, color: Colors.orange),
-              const SizedBox(height: 16),
-              Text('please_connect_first'.tr, style: TextStyle(fontSize: 18)),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => Get.toNamed('/connections'),
-                child: Text('go_to_connections'.tr),
-              ),
-            ],
-          ),
-        );
-      }
-
-      if (!redisController.isConnected.value) {
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(FluentIcons.stop, size: 64, color: Colors.red),
-              const SizedBox(height: 16),
-              Text('redis_disconnected'.tr, style: TextStyle(fontSize: 18)),
-            ],
-          ),
-        );
-      }
-
-      return const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(FluentIcons.chart, size: 64, color: Colors.grey),
-            SizedBox(height: 16),
-            Text(
-              'Monitor page - Under development...',
-              style: TextStyle(fontSize: 18, color: Colors.grey),
-            ),
-          ],
-        ),
-      );
-    });
   }
 }

@@ -1,0 +1,345 @@
+import 'dart:async';
+import 'package:redis/redis.dart' as redis;
+import '../../models/redis_connection.dart' as models;
+import '../../models/redis_key.dart';
+
+class RedisService {
+  models.RedisConnection? _currentConnection;
+  redis.Command? _command;
+
+  models.RedisConnection? get currentConnection => _currentConnection;
+  bool get isConnected => _command != null;
+
+  Future<void> connect(models.RedisConnection connection) async {
+    try {
+      _currentConnection = connection;
+      final conn = redis.RedisConnection();
+      _command = await conn.connect(
+        connection.host,
+        connection.port,
+      );
+    } catch (e) {
+      _command = null;
+      _currentConnection = null;
+      throw Exception('Failed to connect: $e');
+    }
+  }
+
+  Future<void> disconnect() async {
+    try {
+      await _command?.get_connection().close();
+    } finally {
+      _command = null;
+      _currentConnection = null;
+    }
+  }
+
+  Future<void> switchDatabase(int database) async {
+    if (_command == null) return;
+    await _command!.send_object(['SELECT', database]);
+  }
+
+  Future<List<RedisKey>> getKeys({String pattern = '*'}) async {
+    if (_command == null) return [];
+    
+    try {
+      final keys = await _command!.send_object(['KEYS', pattern]) as List;
+      final keyList = <RedisKey>[];
+
+      for (final key in keys) {
+        final type = await _command!.send_object(['TYPE', key]) as String;
+        final ttl = await _command!.send_object(['TTL', key]) as int;
+        
+        keyList.add(RedisKey(
+          key: key,
+          type: type,
+          ttl: ttl,
+        ));
+      }
+
+      return keyList;
+    } catch (e) {
+      throw Exception('Failed to get keys: $e');
+    }
+  }
+
+  Future<int?> getKeyTTL(String key) async {
+    if (_command == null) return null;
+    return await _command!.send_object(['TTL', key]) as int;
+  }
+
+  Future<void> deleteKey(String key) async {
+    if (_command == null) return;
+    await _command!.send_object(['DEL', key]);
+  }
+
+  Future<String?> getStringValue(String key) async {
+    if (_command == null) return null;
+    return await _command!.send_object(['GET', key]) as String?;
+  }
+
+  Future<Map<String, dynamic>?> getHashValue(String key) async {
+    if (_command == null) return null;
+    final result = await _command!.send_object(['HGETALL', key]) as List;
+    final map = <String, dynamic>{};
+    for (var i = 0; i < result.length; i += 2) {
+      map[result[i]] = result[i + 1];
+    }
+    return map;
+  }
+
+  Future<List<String>?> getListValue(String key) async {
+    if (_command == null) return null;
+    return await _command!.send_object(['LRANGE', key, 0, -1]) as List<String>?;
+  }
+
+  Future<List<String>?> getSetValue(String key) async {
+    if (_command == null) return null;
+    return await _command!.send_object(['SMEMBERS', key]) as List<String>?;
+  }
+
+  Future<List<Map<String, dynamic>>?> getZSetValue(String key) async {
+    if (_command == null) return null;
+    final result = await _command!.send_object(['ZRANGE', key, 0, -1, 'WITHSCORES']) as List;
+    final list = <Map<String, dynamic>>[];
+    for (var i = 0; i < result.length; i += 2) {
+      list.add({
+        'member': result[i],
+        'score': double.tryParse(result[i + 1].toString()) ?? 0.0,
+      });
+    }
+    return list;
+  }
+
+  Future<void> setStringValue(String key, String value) async {
+    if (_command == null) return;
+    await _command!.send_object(['SET', key, value]);
+  }
+
+  Future<void> setHashValue(String key, Map<String, dynamic> value) async {
+    if (_command == null) return;
+    for (final entry in value.entries) {
+      await _command!.send_object(['HSET', key, entry.key, entry.value]);
+    }
+  }
+
+  Future<void> setListValue(String key, List<String> value) async {
+    if (_command == null) return;
+    await _command!.send_object(['DEL', key]); // Clear existing list
+    for (final item in value) {
+      await _command!.send_object(['RPUSH', key, item]);
+    }
+  }
+
+  Future<void> setKeyTTL(String key, int ttl) async {
+    if (_command == null) return;
+    if (ttl > 0) {
+      await _command!.send_object(['EXPIRE', key, ttl]);
+    } else if (ttl == 0) {
+      await _command!.send_object(['PERSIST', key]);
+    }
+  }
+
+  String _formatTTL(int ttl) {
+    if (ttl == -1) return '永不过期';
+    if (ttl == -2) return '键不存在';
+    if (ttl == 0) return '已过期';
+
+    final days = ttl ~/ 86400;
+    final hours = (ttl % 86400) ~/ 3600;
+    final minutes = (ttl % 3600) ~/ 60;
+
+    if (days > 0) return '$days天${hours}小时';
+    if (hours > 0) return '$hours小时${minutes}分钟';
+    return '$minutes分钟';
+  }
+
+  Future<Map<String, dynamic>> getServerInfo() async {
+    if (_command == null) return {};
+    
+    try {
+      final info = await _command!.send_object(['INFO']) as String;
+      final sections = <String, dynamic>{};
+      
+      final lines = info.split('\r\n');
+      String currentSection = '';
+      
+      for (final line in lines) {
+        if (line.isEmpty || line.startsWith('#')) continue;
+        
+        if (line.startsWith('# ')) {
+          currentSection = line.substring(2);
+          sections[currentSection] = <String, String>{};
+        } else {
+          final parts = line.split(':');
+          if (parts.length == 2) {
+            (sections[currentSection] as Map<String, String>)[parts[0]] = parts[1];
+          }
+        }
+      }
+      
+      return sections;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  Future<List<String>> executeCommand(String command) async {
+    if (_command == null) return [];
+    
+    try {
+      final parts = command.split(' ');
+      final result = await _command!.send_object(parts);
+      
+      if (result is List) {
+        return result.map((item) => item.toString()).toList();
+      } else {
+        return [result.toString()];
+      }
+    } catch (e) {
+      return ['Error: $e'];
+    }
+  }
+
+  Future<List<String>> getSlowLog() async {
+    if (_command == null) return [];
+    
+    try {
+      final log = await _command!.send_object(['SLOWLOG', 'GET', 100]) as List;
+      return log.map((item) => item.toString()).toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<void> flushDatabase() async {
+    if (_command == null) return;
+    await _command!.send_object(['FLUSHDB']);
+  }
+
+  Future<void> flushAll() async {
+    if (_command == null) return;
+    await _command!.send_object(['FLUSHALL']);
+  }
+
+  Future<Map<String, dynamic>> getMemoryUsage() async {
+    if (_command == null) return {};
+    
+    try {
+      final info = await getServerInfo();
+      final memoryInfo = info['Memory'] as Map<String, String>? ?? {};
+      return {
+        'used_memory': memoryInfo['used_memory'] ?? '0',
+        'used_memory_human': memoryInfo['used_memory_human'] ?? '0B',
+        'used_memory_peak': memoryInfo['used_memory_peak'] ?? '0',
+        'used_memory_peak_human': memoryInfo['used_memory_peak_human'] ?? '0B',
+        'used_memory_lua': memoryInfo['used_memory_lua'] ?? '0',
+        'mem_fragmentation_ratio': memoryInfo['mem_fragmentation_ratio'] ?? '1.0',
+      };
+    } catch (e) {
+      return {};
+    }
+  }
+
+  Future<int> getKeyCount() async {
+    if (_command == null) return 0;
+    
+    try {
+      final count = await _command!.send_object(['DBSIZE']) as int;
+      return count;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  Future<List<int>> getDatabaseSizes() async {
+    if (_command == null) return [];
+    
+    try {
+      final info = await getServerInfo();
+      final dbInfo = info['Keyspace'] as Map<String, String>? ?? {};
+      final sizes = <int>[];
+      
+      for (var i = 0; i < 16; i++) {
+        final dbKey = 'db$i';
+        if (dbInfo.containsKey(dbKey)) {
+          final dbStr = dbInfo[dbKey]!;
+          final parts = dbStr.split(',');
+          if (parts.length > 0) {
+            final keys = int.tryParse(parts[0].split('=')[1]) ?? 0;
+            sizes.add(keys);
+          }
+        } else {
+          sizes.add(0);
+        }
+      }
+      
+      return sizes;
+    } catch (e) {
+      return List.filled(16, 0);
+    }
+  }
+
+  Future<List<String>> getClients() async {
+    if (_command == null) return [];
+    
+    try {
+      final clients = await _command!.send_object(['CLIENT', 'LIST']) as String;
+      return clients.split('\n').where((client) => client.isNotEmpty).toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<void> killClient(String clientId) async {
+    if (_command == null) return;
+    await _command!.send_object(['CLIENT', 'KILL', clientId]);
+  }
+
+  Future<void> renameKey(String oldKey, String newKey) async {
+    if (_command == null) return;
+    await _command!.send_object(['RENAME', oldKey, newKey]);
+  }
+
+  Future<void> moveKey(String key, int database) async {
+    if (_command == null) return;
+    await _command!.send_object(['MOVE', key, database]);
+  }
+
+  Future<void> copyKey(String key, String newKey) async {
+    if (_command == null) return;
+    await _command!.send_object(['COPY', key, newKey]);
+  }
+
+  Future<void> expireKey(String key, int seconds) async {
+    if (_command == null) return;
+    await _command!.send_object(['EXPIRE', key, seconds]);
+  }
+
+  Future<void> persistKey(String key) async {
+    if (_command == null) return;
+    await _command!.send_object(['PERSIST', key]);
+  }
+
+  Future<int> getKeyMemoryUsage(String key) async {
+    if (_command == null) return 0;
+    
+    try {
+      final result = await _command!.send_object(['MEMORY', 'USAGE', key]) as int?;
+      return result ?? 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  Future<List<String>> scanKeys({String pattern = '*', int count = 100}) async {
+    if (_command == null) return [];
+    
+    try {
+      final result = await _command!.send_object(['SCAN', 0, 'MATCH', pattern, 'COUNT', count]) as List;
+      return (result[1] as List).map((item) => item.toString()).toList();
+    } catch (e) {
+      return [];
+    }
+  }
+}

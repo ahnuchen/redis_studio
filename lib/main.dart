@@ -1,45 +1,38 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'controllers/redis_controller.dart';
-import 'controllers/theme_controller.dart';
-import 'controllers/language_controller.dart';
 import 'widgets/main_layout.dart';
-import 'routes/app_pages.dart';
+import 'core/providers/providers.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 初始化控制器
-  Get.put(ThemeController());
-  Get.put(LanguageController());
-  Get.put(RedisController());
-
-  runApp(const MyApp());
+  runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final ThemeController themeController = Get.find<ThemeController>();
-    final LanguageController languageController =
-        Get.find<LanguageController>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeState = ref.watch(themeProvider);
+    final languageState = ref.watch(languageProvider);
 
     return ScreenUtilInit(
       designSize: const Size(1920, 1080),
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return GetMaterialApp(
+        return FluentApp(
           title: 'Redis Studio',
           debugShowCheckedModeBanner: false,
-          theme: themeController.getMaterialTheme(),
-          locale: languageController.currentLocale.value,
+          themeMode: themeState.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          darkTheme: FluentThemeData.dark(),
+          theme: FluentThemeData.light(),
+          locale: Locale(languageState.languageCode),
           supportedLocales: FluentLocalizations.supportedLocales,
           localizationsDelegates: const [
             FluentLocalizations.delegate,
@@ -47,8 +40,6 @@ class MyApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          initialRoute: '/',
-          getPages: AppPages.routes,
           home: const MainLayout(),
         );
       },
