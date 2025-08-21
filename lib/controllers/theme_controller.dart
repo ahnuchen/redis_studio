@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/material.dart' as material;
 
 class ThemeController extends GetxController {
   // 主题模式 - 直接暴露响应式变量
@@ -105,6 +106,22 @@ class ThemeController extends GetxController {
             WidgetsBinding.instance.platformDispatcher.platformBrightness;
         return brightness == Brightness.light ? lightTheme : darkTheme;
     }
+  }
+
+  // 获取兼容Material Design的主题数据
+  material.ThemeData getMaterialTheme() {
+    final fluentTheme = getCurrentTheme();
+    return material.ThemeData(
+      brightness: fluentTheme.brightness,
+      primarySwatch: material.Colors.blue,
+      primaryColor: fluentTheme.accentColor,
+      scaffoldBackgroundColor: fluentTheme.scaffoldBackgroundColor,
+      cardColor: fluentTheme.cardColor,
+      colorScheme: material.ColorScheme.fromSeed(
+        seedColor: fluentTheme.accentColor,
+        brightness: fluentTheme.brightness,
+      ),
+    );
   }
 
   // 获取主题模式名称

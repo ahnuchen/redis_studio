@@ -239,20 +239,25 @@ class RedisController extends GetxController {
         keys.removeWhere((k) => k.key == key);
         // 使用 InfoBar 替代 snackbar
         if (Get.context != null) {
-          displayInfoBar(
-            Get.context!,
-            builder: (context, close) {
-              return InfoBar(
-                title: Text('delete_success'.tr),
-                content: Text('键 $key 已删除'),
-                severity: InfoBarSeverity.success,
-                action: IconButton(
-                  icon: const Icon(FluentIcons.clear),
-                  onPressed: close,
-                ),
-              );
-            },
-          );
+          try {
+            displayInfoBar(
+              Get.context!,
+              builder: (context, close) {
+                return InfoBar(
+                  title: Text('delete_success'.tr),
+                  content: Text('键 $key 已删除'),
+                  severity: InfoBarSeverity.success,
+                  action: IconButton(
+                    icon: const Icon(FluentIcons.clear),
+                    onPressed: close,
+                  ),
+                );
+              },
+            );
+          } catch (e) {
+            // 如果InfoBar显示失败，忽略错误
+            print('InfoBar显示失败: $e');
+          }
         }
       }
       return success;
@@ -260,20 +265,25 @@ class RedisController extends GetxController {
       errorMessage.value = e.toString();
       // 使用 InfoBar 替代 snackbar
       if (Get.context != null) {
-        displayInfoBar(
-          Get.context!,
-          builder: (context, close) {
-            return InfoBar(
-              title: Text('delete_failed'.tr),
-              content: Text('无法删除键: ${e.toString()}'),
-              severity: InfoBarSeverity.error,
-              action: IconButton(
-                icon: const Icon(FluentIcons.clear),
-                onPressed: close,
-              ),
-            );
-          },
-        );
+        try {
+          displayInfoBar(
+            Get.context!,
+            builder: (context, close) {
+              return InfoBar(
+                title: Text('delete_failed'.tr),
+                content: Text('无法删除键: ${e.toString()}'),
+                severity: InfoBarSeverity.error,
+                action: IconButton(
+                  icon: const Icon(FluentIcons.clear),
+                  onPressed: close,
+                ),
+              );
+            },
+          );
+        } catch (e) {
+          // 如果InfoBar显示失败，忽略错误
+          print('InfoBar显示失败: $e');
+        }
       }
       return false;
     }
@@ -288,20 +298,25 @@ class RedisController extends GetxController {
       if (success) {
         // 使用 InfoBar 替代 snackbar
         if (Get.context != null) {
-          displayInfoBar(
-            Get.context!,
-            builder: (context, close) {
-              return InfoBar(
-                title: const Text('设置成功'),
-                content: Text('键 $key 的TTL已设置为 $seconds 秒'),
-                severity: InfoBarSeverity.success,
-                action: IconButton(
-                  icon: const Icon(FluentIcons.clear),
-                  onPressed: close,
-                ),
-              );
-            },
-          );
+          try {
+            displayInfoBar(
+              Get.context!,
+              builder: (context, close) {
+                return InfoBar(
+                  title: const Text('设置成功'),
+                  content: Text('键 $key 的TTL已设置为 $seconds 秒'),
+                  severity: InfoBarSeverity.success,
+                  action: IconButton(
+                    icon: const Icon(FluentIcons.clear),
+                    onPressed: close,
+                  ),
+                );
+              },
+            );
+          } catch (e) {
+            // 如果InfoBar显示失败，忽略错误
+            print('InfoBar显示失败: $e');
+          }
         }
         await loadKeys(); // 重新加载键列表以更新TTL显示
       }
