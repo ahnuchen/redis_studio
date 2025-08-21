@@ -1,0 +1,189 @@
+import 'package:fluent_ui/fluent_ui.dart';
+import 'package:get/get.dart';
+import '../controllers/theme_controller.dart';
+import '../controllers/language_controller.dart';
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final themeController = Get.find<ThemeController>();
+    final languageController = Get.find<LanguageController>();
+
+    return ScaffoldPage(
+      header: PageHeader(title: Text('settings'.tr)),
+      content: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 外观设置
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'theme'.tr,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Obx(
+                      () => Row(
+                        children: [
+                          RadioButton(
+                            checked:
+                                themeController.themeMode == ThemeMode.light,
+                            onChanged: (value) =>
+                                themeController.setThemeMode(ThemeMode.light),
+                            content: Text('light'.tr),
+                          ),
+                          const SizedBox(width: 16),
+                          RadioButton(
+                            checked:
+                                themeController.themeMode == ThemeMode.dark,
+                            onChanged: (value) =>
+                                themeController.setThemeMode(ThemeMode.dark),
+                            content: Text('dark'.tr),
+                          ),
+                          const SizedBox(width: 16),
+                          RadioButton(
+                            checked:
+                                themeController.themeMode == ThemeMode.system,
+                            onChanged: (value) =>
+                                themeController.setThemeMode(ThemeMode.system),
+                            content: Text('system'.tr),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // 缩放设置
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'scale'.tr,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Obx(
+                      () => Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Slider(
+                                  value: themeController.scaleFactor,
+                                  min: 0.5,
+                                  max: 2.0,
+                                  divisions: 15,
+                                  onChanged: (value) =>
+                                      themeController.setScaleFactor(value),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Text(
+                                '${(themeController.scaleFactor * 100).round()}%',
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Button(
+                            onPressed: () => themeController.resetScale(),
+                            child: Text('Reset'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // 语言设置
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'language'.tr,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      '当前语言: ${languageController.getCurrentLanguageName()}',
+                    ),
+                    const SizedBox(height: 8),
+                    Button(
+                      onPressed: () {
+                        // 切换语言
+                        if (languageController.isChinese) {
+                          languageController.changeLanguage('en');
+                        } else {
+                          languageController.changeLanguage('zh-CN');
+                        }
+                      },
+                      child: Text('切换语言'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // 关于
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'about'.tr,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(children: [Text('${'version'.tr}: '), Text('1.0.0')]),
+                    const SizedBox(height: 8),
+                    Text('Redis Studio - A Faster Redis Desktop Manager'),
+                    const SizedBox(height: 8),
+                    Text('Built with Flutter and Fluent UI'),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
