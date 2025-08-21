@@ -7,6 +7,7 @@ import 'controllers/theme_controller.dart';
 import 'controllers/language_controller.dart';
 import 'widgets/connection_dialog.dart';
 import 'widgets/settings_page.dart';
+import 'widgets/keys_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -291,108 +292,7 @@ class ConnectionsPage extends StatelessWidget {
   }
 }
 
-// Key management page
-class KeysPage extends StatelessWidget {
-  const KeysPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final RedisController redisController = Get.find<RedisController>();
-
-    return ScaffoldPage(
-      header: PageHeader(
-        title: Text('keys'.tr),
-        commandBar: CommandBar(
-          primaryItems: [
-            CommandBarButton(
-              onPressed: redisController.isConnected
-                  ? () => redisController.loadKeys()
-                  : null,
-              icon: const Icon(FluentIcons.refresh),
-              label: Text('refresh'.tr),
-            ),
-          ],
-        ),
-      ),
-      content: _buildContent(context),
-    );
-  }
-
-  Widget _buildContent(BuildContext context) {
-    final RedisController redisController = Get.find<RedisController>();
-
-    return Obx(() {
-      if (redisController.currentConnection == null) {
-        return Center(child: Text('pleaseConnectFirst'.tr));
-      }
-
-      if (!redisController.isConnected) {
-        return Center(child: Text('redisDisconnected'.tr));
-      }
-
-      if (redisController.isLoading) {
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const ProgressRing(),
-              const SizedBox(height: 16),
-              Text('loading'.tr),
-            ],
-          ),
-        );
-      }
-
-      if (redisController.keys.isEmpty) {
-        return Center(child: Text('noKeys'.tr));
-      }
-
-      return ListView.builder(
-        itemCount: redisController.keys.length,
-        itemBuilder: (context, index) {
-          final key = redisController.keys[index];
-          return ListTile(
-            title: Text(key),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: const Icon(FluentIcons.delete),
-                  onPressed: () => _showDeleteDialog(context, key),
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    });
-  }
-
-  void _showDeleteDialog(BuildContext context, String key) {
-    final RedisController redisController = Get.find<RedisController>();
-
-    showDialog(
-      context: context,
-      builder: (context) => ContentDialog(
-        title: Text('confirmDelete'.tr),
-        content: Text('confirmDeleteKey'.trParams({'key': key})),
-        actions: [
-          Button(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text('cancel'.tr),
-          ),
-          FilledButton(
-            onPressed: () {
-              redisController.deleteKey(key);
-              Navigator.of(context).pop();
-            },
-            child: Text('deleteKey'.tr),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// Key management page - 使用新的KeysPage组件
 
 // Command line page
 class CliPage extends StatelessWidget {
