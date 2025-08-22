@@ -28,6 +28,10 @@ class _TabBarState extends ConsumerState<TabBar> {
           _buildTab('Monitor', true, () => ref.read(redisConnectionProvider.notifier).selectTab('monitor'), () {}, tabState.selectedTab == 'monitor'),
           _buildTab('Slow Log', true, () => ref.read(redisConnectionProvider.notifier).selectTab('slowlog'), () {}, tabState.selectedTab == 'slowlog'),
           _buildTab('Memory', true, () => ref.read(redisConnectionProvider.notifier).selectTab('memory'), () {}, tabState.selectedTab == 'memory'),
+          _buildTab('TTL', true, () => ref.read(redisConnectionProvider.notifier).selectTab('ttl'), () {}, tabState.selectedTab == 'ttl'),
+          _buildTab('Import/Export', true, () => ref.read(redisConnectionProvider.notifier).selectTab('importexport'), () {}, tabState.selectedTab == 'importexport'),
+          _buildTab('Batch Ops', true, () => ref.read(redisConnectionProvider.notifier).selectTab('batchops'), () {}, tabState.selectedTab == 'batchops'),
+          _buildTab('CLI', true, () => ref.read(redisConnectionProvider.notifier).selectTab('cli'), () {}, tabState.selectedTab == 'cli'),
           ...tabState.openTabs.map((key) => _buildTab(
             key.key,
             false,
