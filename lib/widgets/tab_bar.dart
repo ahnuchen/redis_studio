@@ -21,29 +21,21 @@ class _TabBarState extends ConsumerState<TabBar> {
         color: Colors.grey[20],
         border: Border(bottom: BorderSide(color: Colors.grey[30]!)),
       ),
-      child: ListView.builder(
+      child: ListView(
         scrollDirection: Axis.horizontal,
-        itemCount: tabState.openTabs.length + 1, // +1 for console tab
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return _buildTab(
-              'Console',
-              true,
-              () => ref.read(redisConnectionProvider.notifier).selectTab('console'),
-              () => {}, // Console tab cannot be closed
-              tabState.selectedTab == 'console',
-            );
-          }
-          
-          final key = tabState.openTabs[index - 1];
-          return _buildTab(
+        children: [
+          _buildTab('Console', true, () => ref.read(redisConnectionProvider.notifier).selectTab('console'), () {}, tabState.selectedTab == 'console'),
+          _buildTab('Monitor', true, () => ref.read(redisConnectionProvider.notifier).selectTab('monitor'), () {}, tabState.selectedTab == 'monitor'),
+          _buildTab('Slow Log', true, () => ref.read(redisConnectionProvider.notifier).selectTab('slowlog'), () {}, tabState.selectedTab == 'slowlog'),
+          _buildTab('Memory', true, () => ref.read(redisConnectionProvider.notifier).selectTab('memory'), () {}, tabState.selectedTab == 'memory'),
+          ...tabState.openTabs.map((key) => _buildTab(
             key.key,
             false,
             () => ref.read(redisConnectionProvider.notifier).selectKey(key),
             () => ref.read(redisConnectionProvider.notifier).closeTab(key.key),
             tabState.selectedKey?.key == key.key,
-          );
-        },
+          )),
+        ],
       ),
     );
   }

@@ -1,23 +1,51 @@
 import 'dart:async';
 import 'package:redis/redis.dart' as redis;
-import '../../models/redis_connection.dart' as models;
+import '../../models/redis_connection.dart';
 import '../../models/redis_key.dart';
+import '../../models/connection_config.dart';
+import 'ssh_service.dart';
 
 class RedisService {
-  models.RedisConnection? _currentConnection;
+  RedisConnection? _currentConnection;
   redis.Command? _command;
+  final SshService _sshService = SshService();
 
-  models.RedisConnection? get currentConnection => _currentConnection;
+  RedisConnection? get currentConnection => _currentConnection;
   bool get isConnected => _command != null;
 
-  Future<void> connect(models.RedisConnection connection) async {
+  Future<void> connect(ConnectionConfig config) async {
     try {
-      _currentConnection = connection;
-      final conn = redis.RedisConnection();
-      _command = await conn.connect(
-        connection.host,
-        connection.port,
+      String host = config.host;
+      int port = config.port;
+
+      // Handle SSH tunnel if enabled
+      // Note: SSH tunnel configuration is not available in RedisConnection
+      // This would need to be handled differently or through ConnectionConfig
+      // For now, we'll skip SSH tunnel support for direct RedisConnection usage
+
+      _currentConnection = RedisConnection(
+        id: config.id,
+        name: config.name,
+        host: host,
+        port: port,
+        password: config.password,
+        db: config.database,
       );
+
+      final conn = redis.RedisConnection();
+      
+      _command = await conn.connect(host, port);
+
+      // Authenticate if needed
+      if (config.password != null) {
+        await _command!.send_object(['AUTH', config.password]);
+      }
+
+      // Select database
+      if (config.database != 0) {
+        await _command!.send_object(['SELECT', config.database.toString()]);
+      }
+
     } catch (e) {
       _command = null;
       _currentConnection = null;
@@ -28,6 +56,7 @@ class RedisService {
   Future<void> disconnect() async {
     try {
       await _command?.get_connection().close();
+      await _sshService.closeTunnel();
     } finally {
       _command = null;
       _currentConnection = null;
@@ -128,6 +157,22 @@ class RedisService {
     await _command!.send_object(['DEL', key]); // Clear existing list
     for (final item in value) {
       await _command!.send_object(['RPUSH', key, item]);
+    }
+  }
+
+  Future<void> setSetValue(String key, List<String> value) async {
+    if (_command == null) return;
+    await _command!.send_object(['DEL', key]); // Clear existing set
+    for (final item in value) {
+      await _command!.send_object(['SADD', key, item]);
+    }
+  }
+
+  Future<void> setZSetValue(String key, List<Map<String, dynamic>> value) async {
+    if (_command == null) return;
+    await _command!.send_object(['DEL', key]); // Clear existing zset
+    for (final item in value) {
+      await _command!.send_object(['ZADD', key, item['score'], item['member']]);
     }
   }
 

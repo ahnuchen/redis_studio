@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'widgets/main_layout.dart';
 import 'core/providers/providers.dart';
+import 'package:redis_studio/l10n/generated/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,12 +34,27 @@ class MyApp extends ConsumerWidget {
           darkTheme: FluentThemeData.dark(),
           theme: FluentThemeData.light(),
           locale: Locale(languageState.languageCode),
-          supportedLocales: FluentLocalizations.supportedLocales,
+          supportedLocales: const [
+            Locale('en'),
+            Locale('zh', 'CN'),
+            Locale('zh', 'TW'),
+            Locale('de'),
+            Locale('es'),
+            Locale('fr'),
+            Locale('it'),
+            Locale('ko'),
+            Locale('pt'),
+            Locale('ru'),
+            Locale('tr'),
+            Locale('uk'),
+            Locale('vi'),
+          ],
           localizationsDelegates: const [
-            FluentLocalizations.delegate,
+            AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
+            FluentLocalizations.delegate,
           ],
           home: const MainLayout(),
         );

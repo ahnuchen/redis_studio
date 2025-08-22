@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers/providers.dart';
+import '../core/localization/app_localizations.dart';
 import '../models/redis_key.dart';
 
 class KeyTreeView extends ConsumerStatefulWidget {
@@ -122,22 +123,22 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
       case 'zset':
         return FluentIcons.number_sequence;
       default:
-        return FluentIcons.question;
+        return FluentIcons.help;
     }
   }
 
   String _formatTTL(int ttl) {
-    if (ttl == -1) return '永不过期';
-    if (ttl == -2) return '已删除';
-    if (ttl == 0) return '已过期';
+    if (ttl == -1) return AppLocalizations.of(context)!.neverExpires;
+    if (ttl == -2) return AppLocalizations.of(context)!.keyNotExists;
+    if (ttl == 0) return AppLocalizations.of(context)!.expired;
 
     final days = ttl ~/ 86400;
     final hours = (ttl % 86400) ~/ 3600;
     final minutes = (ttl % 3600) ~/ 60;
 
-    if (days > 0) return '$days天${hours}小时';
-    if (hours > 0) return '$hours小时${minutes}分钟';
-    return '$minutes分钟';
+    if (days > 0) return '$days${AppLocalizations.of(context)!.days}${hours}${AppLocalizations.of(context)!.hours}';
+    if (hours > 0) return '$hours${AppLocalizations.of(context)!.hours}${minutes}${AppLocalizations.of(context)!.minutes}';
+    return '$minutes${AppLocalizations.of(context)!.minutes}';
   }
 
   @override
@@ -166,7 +167,7 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
                     Expanded(
                       child: TextBox(
                         controller: _searchController,
-                        placeholder: 'Search keys...',
+                        placeholder: AppLocalizations.of(context)!.searchKeys,
                         suffix: IconButton(
                           icon: const Icon(FluentIcons.search),
                           onPressed: _refreshKeys,
@@ -215,8 +216,8 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
                         const SizedBox(height: 16),
                         Text(
                           connectionState.isConnected
-                              ? 'No keys found'
-                              : 'Not connected',
+                              ? AppLocalizations.of(context)!.noKeysFound
+                              : AppLocalizations.of(context)!.notConnected,
                           style: TextStyle(color: Colors.grey[60]),
                         ),
                         if (!connectionState.isConnected) ...[
@@ -225,7 +226,7 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
                             onPressed: () {
                               // TODO: Navigate to connections page
                             },
-                            child: const Text('Connect to Redis'),
+                            child: Text(AppLocalizations.of(context)!.connectToRedis),
                           ),
                         ],
                       ],

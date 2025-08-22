@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/providers.dart';
+import '../../core/localization/app_localizations.dart';
 
 class ConsoleView extends ConsumerStatefulWidget {
   const ConsoleView({super.key});
@@ -95,7 +96,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
               children: [
                 const Icon(FluentIcons.command_prompt, size: 16),
                 const SizedBox(width: 8),
-                const Text('Redis Console'),
+                Text(AppLocalizations.of(context)!.redisConsole),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(FluentIcons.clear),
@@ -146,12 +147,12 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
             ),
             child: Row(
               children: [
-                const Text('redis-cli >', style: TextStyle(color: Colors.green)),
+                const Text('redis-cli >', style: TextStyle(color: Color.fromARGB(255, 0, 128, 0))),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextBox(
                     controller: _commandController,
-                    placeholder: 'Enter Redis command...',
+                    placeholder: AppLocalizations.of(context)!.enterToExec,
                     onSubmitted: (_) => _executeCommand(),
                     style: const TextStyle(fontFamily: 'Courier New'),
                   ),
@@ -159,7 +160,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: _executeCommand,
-                  child: const Text('Execute'),
+                  child: Text(AppLocalizations.of(context)!.execute),
                 ),
               ],
             ),

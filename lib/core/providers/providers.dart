@@ -5,6 +5,7 @@ import '../services/storage_service.dart';
 import '../services/redis_service.dart';
 import '../../models/redis_connection.dart';
 import '../../models/redis_key.dart';
+import '../../models/connection_config.dart';
 
 // Storage Service Provider
 final storageServiceProvider = Provider<StorageService>((ref) {
@@ -207,6 +208,37 @@ class RedisConnectionNotifier extends StateNotifier<RedisConnectionState> {
     await _storage.saveConnections(updatedConnections);
   }
 
+  // Add connection from ConnectionConfig
+  Future<void> addConnectionFromConfig(ConnectionConfig config) async {
+    final connection = RedisConnection(
+      id: config.id,
+      name: config.name,
+      host: config.host,
+      port: config.port,
+      password: config.password,
+      db: config.database,
+    );
+    await addConnection(connection);
+  }
+
+  Future<void> updateConnection(String id, ConnectionConfig config) async {
+    final updatedConnections = state.connections.map((connection) {
+      if (connection.id == id) {
+        return RedisConnection(
+          id: id,
+          name: config.name,
+          host: config.host,
+          port: config.port,
+          password: config.password,
+          db: config.database,
+        );
+      }
+      return connection;
+    }).toList();
+    state = state.copyWith(connections: updatedConnections);
+    await _storage.saveConnections(updatedConnections);
+  }
+
   Future<void> removeConnection(RedisConnection connection) async {
     final updatedConnections = state.connections.where((c) => c.id != connection.id).toList();
     state = state.copyWith(connections: updatedConnections);
@@ -216,7 +248,18 @@ class RedisConnectionNotifier extends StateNotifier<RedisConnectionState> {
   Future<void> connect(RedisConnection connection) async {
     try {
       state = state.copyWith(isLoading: true, error: null);
-      await _redisService.connect(connection);
+      
+      // Convert RedisConnection to ConnectionConfig for RedisService
+      final config = ConnectionConfig(
+        id: connection.id,
+        name: connection.name,
+        host: connection.host,
+        port: connection.port,
+        password: connection.password,
+        database: connection.db,
+      );
+      
+      await _redisService.connect(config);
       state = state.copyWith(
         currentConnection: connection,
         isConnected: true,
@@ -376,7 +419,7 @@ class RedisConnectionNotifier extends StateNotifier<RedisConnectionState> {
       
       state = state.copyWith(
         serverInfo: serverInfo['Server'] ?? {},
-        memoryInfo: memoryInfo,
+        memoryInfo: Map<String, String>.from(memoryInfo),
         databaseSizes: databaseSizes,
       );
     } catch (e) {

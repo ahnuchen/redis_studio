@@ -4,11 +4,16 @@ import '../widgets/split_view.dart';
 import '../widgets/key_tree_view.dart';
 import '../widgets/console_view.dart';
 import '../widgets/monitoring_view.dart';
+import '../widgets/slow_log_view.dart';
+import '../widgets/memory_analysis_view.dart';
+import '../widgets/key_value_editor.dart';
+import '../widgets/database_selector.dart';
+import '../widgets/key_filter_view.dart';
 import '../widgets/tab_bar.dart';
 import '../pages/connections_page.dart';
 import '../pages/settings_page.dart';
 import '../core/providers/providers.dart';
-import '../models/redis_key.dart';
+import '../core/localization/app_localizations.dart';
 
 class MainLayout extends ConsumerWidget {
   const MainLayout({super.key});
@@ -47,12 +52,12 @@ class _MainPageState extends ConsumerState<MainPage> {
           items: [
             PaneItem(
               icon: const Icon(FluentIcons.database),
-              title: const Text('Redis Manager'),
+              title: Text(AppLocalizations.of(context)!.redisManager),
               body: _buildRedisManager(),
             ),
             PaneItem(
               icon: const Icon(FluentIcons.settings),
-              title: const Text('Settings'),
+              title: Text(AppLocalizations.of(context)!.settings),
               body: const SettingsPage(),
             ),
           ],
@@ -85,7 +90,13 @@ class _MainPageState extends ConsumerState<MainPage> {
   }
 
   Widget _buildLeftPanel() {
-    return const KeyTreeView();
+    return Column(
+      children: [
+        const DatabaseSelector(),
+        const KeyFilterView(),
+        const KeyTreeView(),
+      ],
+    );
   }
 
   Widget _buildRightPanel() {
@@ -96,42 +107,16 @@ class _MainPageState extends ConsumerState<MainPage> {
         return const ConsoleView();
       case 'monitor':
         return const MonitoringView();
+      case 'slowlog':
+        return const SlowLogView();
+      case 'memory':
+        return const MemoryAnalysisView();
       default:
         final selectedKey = connectionState.selectedKey;
         if (selectedKey != null) {
-          return _buildKeyValueEditor(selectedKey);
+          return KeyValueEditor(redisKey: selectedKey);
         }
-        return const Center(child: Text('Select a key to view its value'));
+        return Center(child: Text(AppLocalizations.of(context)!.selectKeyToViewValue));
     }
-  }
-
-  Widget _buildKeyValueEditor(RedisKey key) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            key.key,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Type: ${key.type.toUpperCase()}',
-            style: const TextStyle(fontSize: 14),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'TTL: ${key.ttl}',
-            style: const TextStyle(fontSize: 14),
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Key value editor will be implemented here',
-            style: TextStyle(color: Colors.grey),
-          ),
-        ],
-      ),
-    );
   }
 }

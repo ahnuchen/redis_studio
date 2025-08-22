@@ -1,7 +1,9 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers/providers.dart';
-import '../models/redis_connection.dart';
+import '../models/connection_config.dart';
+import '../widgets/connection_editor.dart';
+import '../core/localization/app_localizations.dart';
 
 class ConnectionsPage extends ConsumerStatefulWidget {
   const ConnectionsPage({super.key});
@@ -11,86 +13,30 @@ class ConnectionsPage extends ConsumerStatefulWidget {
 }
 
 class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _hostController = TextEditingController();
-  final TextEditingController _portController = TextEditingController(text: '6379');
-  final TextEditingController _passwordController = TextEditingController();
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _hostController.dispose();
-    _portController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  void _showConnectionDialog({RedisConnection? connection}) {
-    if (connection != null) {
-      _nameController.text = connection.name;
-      _hostController.text = connection.host;
-      _portController.text = connection.port.toString();
-      _passwordController.text = connection.password ?? '';
-    } else {
-      _nameController.clear();
-      _hostController.clear();
-      _portController.text = '6379';
-      _passwordController.clear();
-    }
-
+  void _showConnectionDialog({ConnectionConfig? config}) {
     showDialog(
       context: context,
       builder: (context) => ContentDialog(
-        title: Text(connection != null ? 'Edit Connection' : 'New Connection'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextBox(
-              controller: _nameController,
-              placeholder: 'Connection Name',
-            ),
-            const SizedBox(height: 8),
-            TextBox(
-              controller: _hostController,
-              placeholder: 'Host',
-            ),
-            const SizedBox(height: 8),
-            TextBox(
-              controller: _portController,
-              placeholder: 'Port',
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 8),
-            TextBox(
-              controller: _passwordController,
-              placeholder: 'Password (optional)',
-              obscureText: true,
-            ),
-          ],
+        title: Text(config != null ? 'Edit Connection' : 'New Connection'),
+        content: SizedBox(
+          width: 600,
+          height: 500,
+          child: ConnectionEditor(
+            config: config,
+            onSave: (newConfig) {
+              if (config != null) {
+                ref.read(redisConnectionProvider.notifier).updateConnection(config.id, newConfig);
+              } else {
+                ref.read(redisConnectionProvider.notifier).addConnectionFromConfig(newConfig);
+              }
+              Navigator.of(context).pop();
+            },
+          ),
         ),
         actions: [
           Button(
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
             onPressed: () => Navigator.pop(context),
-          ),
-          FilledButton(
-            child: const Text('Save'),
-            onPressed: () {
-              final newConnection = RedisConnection(
-                id: connection?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-                name: _nameController.text,
-                host: _hostController.text,
-                port: int.tryParse(_portController.text) ?? 6379,
-                password: _passwordController.text.isEmpty ? null : _passwordController.text,
-              );
-              
-              if (connection != null) {
-                ref.read(redisConnectionProvider.notifier).removeConnection(connection);
-              }
-              
-              ref.read(redisConnectionProvider.notifier).addConnection(newConnection);
-              Navigator.pop(context);
-            },
           ),
         ],
       ),
@@ -103,12 +49,12 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
 
     return ScaffoldPage(
       header: PageHeader(
-        title: const Text('Redis Connections'),
+        title: Text(AppLocalizations.of(context)!.redisConnections),
         commandBar: CommandBar(
           primaryItems: [
             CommandBarButton(
               icon: const Icon(FluentIcons.add),
-              label: const Text('New Connection'),
+              label: Text(AppLocalizations.of(context)!.newConnection),
               onPressed: () => _showConnectionDialog(),
             ),
           ],
@@ -138,7 +84,14 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
                       ),
                       IconButton(
                         icon: const Icon(FluentIcons.edit),
-                        onPressed: () => _showConnectionDialog(connection: connection),
+                        onPressed: () => _showConnectionDialog(config: ConnectionConfig(
+                          id: connection.id,
+                          name: connection.name,
+                          host: connection.host,
+                          port: connection.port,
+                          password: connection.password,
+                          database: connection.db,
+                        )),
                       ),
                       IconButton(
                         icon: const Icon(FluentIcons.delete),

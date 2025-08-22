@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers/providers.dart';
+import '../core/localization/app_localizations.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -11,15 +12,15 @@ class SettingsPage extends ConsumerWidget {
     final languageState = ref.watch(languageProvider);
 
     return ScaffoldPage(
-      header: const PageHeader(
-        title: Text('Settings'),
+      header: PageHeader(
+        title: Text(AppLocalizations.of(context)!.settings),
       ),
       content: ListView(
         children: [
           Card(
             child: ListTile(
-              title: const Text('Theme Mode'),
-              subtitle: Text(themeState.isDarkMode ? 'Dark' : 'Light'),
+              title: Text(AppLocalizations.of(context)!.themeSelect),
+              subtitle: Text(themeState.isDarkMode ? AppLocalizations.of(context)!.themeDark : AppLocalizations.of(context)!.themeLight),
               trailing: ToggleSwitch(
                 checked: themeState.isDarkMode,
                 onChanged: (value) {
@@ -30,9 +31,9 @@ class SettingsPage extends ConsumerWidget {
           ),
           Card(
             child: ListTile(
-              title: const Text('Language'),
+              title: Text(AppLocalizations.of(context)!.selectLang),
               subtitle: Text(_getLanguageName(languageState.languageCode)),
-              trailing: ComboBox<string>(
+              trailing: ComboBox<String>(
                 value: languageState.languageCode,
                 items: const [
                   ComboBoxItem(value: 'en', child: Text('English')),
@@ -48,7 +49,7 @@ class SettingsPage extends ConsumerWidget {
                   ComboBoxItem(value: 'vi', child: Text('Tiếng Việt')),
                   ComboBoxItem(value: 'tr', child: Text('Türkçe')),
                 ],
-                onChanged: (value) {
+                onChanged: (String? value) {
                   if (value != null) {
                     ref.read(languageProvider.notifier).setLanguage(value);
                   }
@@ -58,7 +59,7 @@ class SettingsPage extends ConsumerWidget {
           ),
           Card(
             child: ListTile(
-              title: const Text('Scale Factor'),
+              title: Text(AppLocalizations.of(context)!.pageZoom),
               subtitle: Text('${themeState.scaleFactor.toStringAsFixed(2)}x'),
               trailing: Slider(
                 value: themeState.scaleFactor,
