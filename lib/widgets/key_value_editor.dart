@@ -7,6 +7,8 @@ import '../services/redis_service.dart';
 import 'stream_view.dart';
 import 'stream_groups_view.dart';
 import 'json_editor.dart';
+import '../widgets/formatter_selector.dart';
+import '../widgets/data_viewer_simple.dart';
 
 class KeyValueEditor extends ConsumerStatefulWidget {
   final RedisKey redisKey;
@@ -147,10 +149,52 @@ class _KeyValueEditorState extends ConsumerState<KeyValueEditor> {
   }
 
   Widget _buildStringEditor() {
+    String formattedValue = _stringController.text;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('String Value:', style: TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: FormatterSelector(
+                value: _stringController.text,
+                onFormatted: (formatted) {
+                  setState(() {
+                    _stringController.text = formatted;
+                  });
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Button(
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => ContentDialog(
+                    title: const Text('数据查看器'),
+                    content: SizedBox(
+                      width: 800,
+                      height: 600,
+                      child: DataViewerSimple(
+                        data: _stringController.text,
+                        keyName: widget.redisKey.key,
+                      ),
+                    ),
+                    actions: [
+                      Button(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('关闭'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+              child: const Text('数据查看器'),
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
         TextBox(
           controller: _stringController,

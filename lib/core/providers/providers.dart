@@ -5,6 +5,7 @@ import '../services/storage_service.dart';
 import '../services/redis_service.dart';
 import '../services/sentinel_service.dart';
 import '../services/memory_analysis_service.dart';
+import '../services/data_viewer_service.dart';
 import '../../models/redis_connection.dart';
 import '../../models/redis_key.dart';
 import '../../models/connection_config.dart';
@@ -27,6 +28,16 @@ final sentinelServiceProvider = Provider<SentinelService>((ref) {
 // Memory Analysis Service Provider
 final memoryAnalysisServiceProvider = Provider<MemoryAnalysisService>((ref) {
   return MemoryAnalysisService();
+});
+
+// Custom Formatter Service Provider
+final customFormatterServiceProvider = Provider<CustomFormatterService>((ref) {
+  return CustomFormatterService();
+});
+
+// Data Viewer Service Provider
+final dataViewerServiceProvider = Provider<DataViewerService>((ref) {
+  return DataViewerService();
 });
 
 // Theme Provider

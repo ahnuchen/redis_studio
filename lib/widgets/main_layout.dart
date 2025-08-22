@@ -6,6 +6,7 @@ import '../widgets/console_view.dart';
 import '../widgets/monitoring_view.dart';
 import '../widgets/slow_log_view.dart';
 import '../widgets/memory_analysis_view.dart';
+import '../features/formatter/custom_formatter_page.dart';
 import '../widgets/key_value_editor.dart';
 import '../widgets/database_selector.dart';
 import '../widgets/key_filter_view.dart';
