@@ -716,6 +716,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ttl => 'TTL';
+
+  @override
+  String get treeViewSettings => '树状视图设置';
+
+  @override
+  String get keySeparator => '键分隔符';
+
+  @override
+  String get sentinelNodes => '哨兵节点';
+
+  @override
+  String get addSentinelNode => '添加哨兵节点';
+
+  @override
+  String get enterName => '输入名称';
+
+  @override
+  String get optional => '可选';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).

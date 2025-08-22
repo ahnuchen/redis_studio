@@ -1499,6 +1499,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TTL'**
   String get ttl;
+
+  /// No description provided for @treeViewSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree View Settings'**
+  String get treeViewSettings;
+
+  /// No description provided for @keySeparator.
+  ///
+  /// In en, this message translates to:
+  /// **'Key Separator'**
+  String get keySeparator;
+
+  /// No description provided for @sentinelNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentinel Nodes'**
+  String get sentinelNodes;
+
+  /// No description provided for @addSentinelNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Sentinel Node'**
+  String get addSentinelNode;
+
+  /// No description provided for @enterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Name'**
+  String get enterName;
+
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optional;
 }
 
 class _AppLocalizationsDelegate

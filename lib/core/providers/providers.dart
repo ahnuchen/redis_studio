@@ -3,6 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/storage_service.dart';
 import '../services/redis_service.dart';
+import '../services/sentinel_service.dart';
+import '../services/memory_analysis_service.dart';
 import '../../models/redis_connection.dart';
 import '../../models/redis_key.dart';
 import '../../models/connection_config.dart';
@@ -15,6 +17,16 @@ final storageServiceProvider = Provider<StorageService>((ref) {
 // Redis Service Provider
 final redisServiceProvider = Provider<RedisService>((ref) {
   return RedisService();
+});
+
+// Sentinel Service Provider
+final sentinelServiceProvider = Provider<SentinelService>((ref) {
+  return SentinelService();
+});
+
+// Memory Analysis Service Provider
+final memoryAnalysisServiceProvider = Provider<MemoryAnalysisService>((ref) {
+  return MemoryAnalysisService();
 });
 
 // Theme Provider
@@ -249,17 +261,7 @@ class RedisConnectionNotifier extends StateNotifier<RedisConnectionState> {
     try {
       state = state.copyWith(isLoading: true, error: null);
       
-      // Convert RedisConnection to ConnectionConfig for RedisService
-      final config = ConnectionConfig(
-        id: connection.id,
-        name: connection.name,
-        host: connection.host,
-        port: connection.port,
-        password: connection.password,
-        database: connection.db,
-      );
-      
-      await _redisService.connect(config);
+      await _redisService.connectWithSsh(connection);
       state = state.copyWith(
         currentConnection: connection,
         isConnected: true,

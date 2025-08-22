@@ -231,5 +231,11 @@
   "sslClientKey": "SSL Client Key",
   "sslServerName": "SSL Server Name",
   "sslVerifyServer": "Verify Server Certificate",
-  "ttl": "TTL"
+  "ttl": "TTL",
+  "treeViewSettings": "Tree View Settings",
+  "keySeparator": "Key Separator",
+  "sentinelNodes": "Sentinel Nodes",
+  "addSentinelNode": "Add Sentinel Node",
+  "enterName": "Enter Name",
+  "optional": "Optional"
 }

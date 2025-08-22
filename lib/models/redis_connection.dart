@@ -1,6 +1,16 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'redis_sentinel.dart';
 
 part 'redis_connection.g.dart';
+
+enum ConnectionType {
+  @JsonValue('direct')
+  direct,
+  @JsonValue('sentinel')
+  sentinel,
+  @JsonValue('cluster')
+  cluster,
+}
 
 @JsonSerializable()
 class RedisConnection {
@@ -11,6 +21,20 @@ class RedisConnection {
   final String? password;
   final int db;
   final DateTime? lastConnected;
+  final ConnectionType type;
+  final List<RedisSentinelNode>? sentinels;
+  final String? masterGroupName;
+  final String? sentinelPassword;
+  
+  // SSH隧道配置
+  final bool useSshTunnel;
+  final String? sshHost;
+  final int? sshPort;
+  final String? sshUsername;
+  final String? sshPassword;
+  final String? sshPrivateKey;
+  final String? sshPassphrase;
+  final String? sshPrivateKeyFile;
 
   RedisConnection({
     required this.id,
@@ -20,6 +44,18 @@ class RedisConnection {
     this.password,
     this.db = 0,
     this.lastConnected,
+    this.type = ConnectionType.direct,
+    this.sentinels,
+    this.masterGroupName,
+    this.sentinelPassword,
+    this.useSshTunnel = false,
+    this.sshHost,
+    this.sshPort = 22,
+    this.sshUsername,
+    this.sshPassword,
+    this.sshPrivateKey,
+    this.sshPassphrase,
+    this.sshPrivateKeyFile,
   });
 
   factory RedisConnection.fromJson(Map<String, dynamic> json) =>
@@ -35,6 +71,18 @@ class RedisConnection {
     String? password,
     int? db,
     DateTime? lastConnected,
+    ConnectionType? type,
+    List<RedisSentinelNode>? sentinels,
+    String? masterGroupName,
+    String? sentinelPassword,
+    bool? useSshTunnel,
+    String? sshHost,
+    int? sshPort,
+    String? sshUsername,
+    String? sshPassword,
+    String? sshPrivateKey,
+    String? sshPassphrase,
+    String? sshPrivateKeyFile,
   }) {
     return RedisConnection(
       id: id ?? this.id,
@@ -44,6 +92,18 @@ class RedisConnection {
       password: password ?? this.password,
       db: db ?? this.db,
       lastConnected: lastConnected ?? this.lastConnected,
+      type: type ?? this.type,
+      sentinels: sentinels ?? this.sentinels,
+      masterGroupName: masterGroupName ?? this.masterGroupName,
+      sentinelPassword: sentinelPassword ?? this.sentinelPassword,
+      useSshTunnel: useSshTunnel ?? this.useSshTunnel,
+      sshHost: sshHost ?? this.sshHost,
+      sshPort: sshPort ?? this.sshPort,
+      sshUsername: sshUsername ?? this.sshUsername,
+      sshPassword: sshPassword ?? this.sshPassword,
+      sshPrivateKey: sshPrivateKey ?? this.sshPrivateKey,
+      sshPassphrase: sshPassphrase ?? this.sshPassphrase,
+      sshPrivateKeyFile: sshPrivateKeyFile ?? this.sshPrivateKeyFile,
     );
   }
 

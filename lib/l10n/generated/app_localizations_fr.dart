@@ -737,4 +737,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ttl => 'TTL';
+
+  @override
+  String get treeViewSettings => 'Tree View Settings';
+
+  @override
+  String get keySeparator => 'Key Separator';
+
+  @override
+  String get sentinelNodes => 'Sentinel Nodes';
+
+  @override
+  String get addSentinelNode => 'Add Sentinel Node';
+
+  @override
+  String get enterName => 'Enter Name';
+
+  @override
+  String get optional => 'Optional';
 }

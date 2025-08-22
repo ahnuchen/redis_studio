@@ -2,6 +2,8 @@ import 'dart:async';
 import '../models/redis_key.dart';
 import '../models/redis_value.dart';
 import '../models/redis_connection.dart';
+import '../models/redis_stream.dart';
+import '../models/redis_json.dart';
 // import 'package:redis/redis.dart'; // 暂时注释掉，使用模拟实现
 
 class RedisService {
@@ -245,6 +247,405 @@ class RedisService {
         ];
       default:
         return 'default_value';
+    }
+  }
+
+  // Redis Streams 相关方法
+
+  /// 向Stream添加消息
+  Future<String?> xAdd(String key, Map<String, String> fields, {String? id, int? maxLen}) async {
+    try {
+      // 模拟XADD命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      final entryId = id ?? '${DateTime.now().millisecondsSinceEpoch}-0';
+      return entryId;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 从Stream读取消息
+  Future<List<RedisStreamEntry>> xRead(String key, {String? startId, int? count}) async {
+    try {
+      // 模拟XREAD命令
+      await Future.delayed(const Duration(milliseconds: 150));
+      
+      final entries = <RedisStreamEntry>[];
+      final start = int.tryParse(startId?.split('-').first ?? '0') ?? 0;
+      
+      for (int i = 0; i < (count ?? 10); i++) {
+        final id = '${start + i}-0';
+        entries.add(RedisStreamEntry(
+          id: id,
+          fields: {
+            'field_${i}': 'value_${i}_${DateTime.now().millisecondsSinceEpoch}',
+            'timestamp': DateTime.now().millisecondsSinceEpoch.toString(),
+          },
+        ));
+      }
+      
+      return entries;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// 创建消费者组
+  Future<bool> xGroupCreate(String key, String groupName, {String? id, bool mkStream = false}) async {
+    try {
+      // 模拟XGROUP CREATE命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// 删除消费者组
+  Future<bool> xGroupDestroy(String key, String groupName) async {
+    try {
+      // 模拟XGROUP DESTROY命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// 从消费者组读取消息
+  Future<List<RedisStreamEntry>> xReadGroup(
+    String key,
+    String groupName,
+    String consumerName, {
+    String? startId,
+    int? count,
+    bool block = false,
+    int? blockMs,
+  }) async {
+    try {
+      // 模拟XREADGROUP命令
+      await Future.delayed(const Duration(milliseconds: 200));
+      
+      final entries = <RedisStreamEntry>[];
+      for (int i = 0; i < (count ?? 5); i++) {
+        entries.add(RedisStreamEntry(
+          id: '${DateTime.now().millisecondsSinceEpoch}-${i}',
+          fields: {
+            'consumer': consumerName,
+            'group': groupName,
+            'data': 'group_message_${i}',
+          },
+        ));
+      }
+      
+      return entries;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// 确认消息已处理
+  Future<int?> xAck(String key, String groupName, List<String> ids) async {
+    try {
+      // 模拟XACK命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return ids.length;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 获取待处理消息列表
+  Future<List<RedisStreamEntry>> xPending(String key, String groupName, {String? start, String? end, int? count, String? consumer}) async {
+    try {
+      // 模拟XPENDING命令
+      await Future.delayed(const Duration(milliseconds: 150));
+      
+      final entries = <RedisStreamEntry>[];
+      for (int i = 0; i < (count ?? 3); i++) {
+        entries.add(RedisStreamEntry(
+          id: 'pending_${i}-0',
+          fields: {
+            'status': 'pending',
+            'consumer': consumer ?? 'unknown',
+            'delivery_time': DateTime.now().millisecondsSinceEpoch.toString(),
+          },
+        ));
+      }
+      
+      return entries;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// 获取消费者组信息
+  Future<List<RedisStreamGroup>> xInfoGroups(String key) async {
+    try {
+      // 模拟XINFO GROUPS命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      
+      return [
+        RedisStreamGroup(
+          name: 'mygroup',
+          lastDeliveredId: '1234567890-0',
+          consumers: 2,
+          pending: 5,
+        ),
+        RedisStreamGroup(
+          name: 'testgroup',
+          lastDeliveredId: '1234567890-1',
+          consumers: 1,
+          pending: 3,
+        ),
+      ];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// 获取消费者信息
+  Future<List<RedisStreamConsumer>> xInfoConsumers(String key, String groupName) async {
+    try {
+      // 模拟XINFO CONSUMERS命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      
+      return [
+        RedisStreamConsumer(
+          name: 'consumer1',
+          group: groupName,
+          pendingMessages: 3,
+          lastDeliveredId: '1234567890-2',
+        ),
+        RedisStreamConsumer(
+          name: 'consumer2',
+          group: groupName,
+          pendingMessages: 2,
+          lastDeliveredId: '1234567890-1',
+        ),
+      ];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// 删除Stream中的消息
+  Future<int?> xDel(String key, List<String> ids) async {
+    try {
+      // 模拟XDEL命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return ids.length;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 获取Stream长度
+  Future<int?> xLen(String key) async {
+    try {
+      // 模拟XLEN命令
+      await Future.delayed(const Duration(milliseconds: 50));
+      return 100;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 修剪Stream
+  Future<int?> xTrim(String key, {int? maxLen, bool approximate = false}) async {
+    try {
+      // 模拟XTRIM命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return 10;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // RedisJSON 相关方法
+
+  /// 设置JSON值
+  Future<bool> jsonSet(String key, String path, dynamic value) async {
+    try {
+      // 模拟JSON.SET命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// 获取JSON值
+  Future<dynamic> jsonGet(String key, {String path = '\$'}) async {
+    try {
+      // 模拟JSON.GET命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      
+      // 返回模拟的JSON数据
+      if (path == '\$') {
+        return {
+          'name': 'example',
+          'version': '1.0.0',
+          'config': {
+            'debug': true,
+            'port': 8080,
+            'hosts': ['localhost', '127.0.0.1'],
+          },
+          'users': [
+            {'id': 1, 'name': 'admin', 'role': 'administrator'},
+            {'id': 2, 'name': 'user', 'role': 'user'},
+          ],
+        };
+      } else if (path == '\$.name') {
+        return 'example';
+      } else if (path == '\$.config.port') {
+        return 8080;
+      } else if (path == '\$.users') {
+        return [
+          {'id': 1, 'name': 'admin', 'role': 'administrator'},
+          {'id': 2, 'name': 'user', 'role': 'user'},
+        ];
+      }
+      
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 删除JSON路径
+  Future<int?> jsonDel(String key, String path) async {
+    try {
+      // 模拟JSON.DEL命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return 1;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 获取JSON类型
+  Future<String?> jsonType(String key, String path) async {
+    try {
+      // 模拟JSON.TYPE命令
+      await Future.delayed(const Duration(milliseconds: 50));
+      
+      if (path == '\$') return 'object';
+      if (path.endsWith('name')) return 'string';
+      if (path.endsWith('port')) return 'number';
+      if (path.endsWith('hosts')) return 'array';
+      if (path.endsWith('users')) return 'array';
+      
+      return 'null';
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 获取JSON路径下的所有路径
+  Future<List<String>?> jsonObjKeys(String key, String path) async {
+    try {
+      // 模拟JSON.OBJKEYS命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      
+      if (path == '\$') {
+        return ['name', 'version', 'config', 'users'];
+      } else if (path == '\$.config') {
+        return ['debug', 'port', 'hosts'];
+      }
+      
+      return [];
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 获取JSON路径下的长度
+  Future<int?> jsonObjLen(String key, String path) async {
+    try {
+      // 模拟JSON.OBJLEN命令
+      await Future.delayed(const Duration(milliseconds: 50));
+      
+      if (path == '\$') return 4;
+      if (path == '\$.config') return 3;
+      if (path == '\$.users') return 2;
+      
+      return 0;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 获取JSON数组长度
+  Future<int?> jsonArrLen(String key, String path) async {
+    try {
+      // 模拟JSON.ARRLEN命令
+      await Future.delayed(const Duration(milliseconds: 50));
+      
+      if (path == '\$.config.hosts') return 2;
+      if (path == '\$.users') return 2;
+      
+      return 0;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 追加到JSON数组
+  Future<int?> jsonArrAppend(String key, String path, dynamic value) async {
+    try {
+      // 模拟JSON.ARRAPPEND命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return 1;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 从JSON数组中删除元素
+  Future<dynamic> jsonArrPop(String key, String path, int index) async {
+    try {
+      // 模拟JSON.ARRPOP命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return 'popped_value';
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 在JSON数组中插入元素
+  Future<int?> jsonArrInsert(String key, String path, int index, dynamic value) async {
+    try {
+      // 模拟JSON.ARRINSERT命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return 1;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 获取JSON数字值
+  Future<num?> jsonNumIncrBy(String key, String path, num increment) async {
+    try {
+      // 模拟JSON.NUMINCRBY命令
+      await Future.delayed(const Duration(milliseconds: 100));
+      return increment;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// 获取JSON字符串值
+  Future<int?> jsonStrLen(String key, String path) async {
+    try {
+      // 模拟JSON.STRLEN命令
+      await Future.delayed(const Duration(milliseconds: 50));
+      
+      if (path.endsWith('name')) return 7;
+      
+      return 0;
+    } catch (e) {
+      return null;
     }
   }
 

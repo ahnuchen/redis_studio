@@ -3,12 +3,17 @@ import 'package:redis/redis.dart' as redis;
 import '../../models/redis_connection.dart';
 import '../../models/redis_key.dart';
 import '../../models/connection_config.dart';
+import '../../models/redis_stream.dart';
+import '../../models/redis_json.dart';
 import 'ssh_service.dart';
+import 'ssh_tunnel_service.dart';
 
 class RedisService {
   RedisConnection? _currentConnection;
   redis.Command? _command;
   final SshService _sshService = SshService();
+  final SshTunnelService _sshTunnelService = SshTunnelService();
+  int? _currentTunnelPort;
 
   RedisConnection? get currentConnection => _currentConnection;
   bool get isConnected => _command != null;
@@ -17,11 +22,6 @@ class RedisService {
     try {
       String host = config.host;
       int port = config.port;
-
-      // Handle SSH tunnel if enabled
-      // Note: SSH tunnel configuration is not available in RedisConnection
-      // This would need to be handled differently or through ConnectionConfig
-      // For now, we'll skip SSH tunnel support for direct RedisConnection usage
 
       _currentConnection = RedisConnection(
         id: config.id,
@@ -53,10 +53,51 @@ class RedisService {
     }
   }
 
+  Future<void> connectWithSsh(RedisConnection connection) async {
+    try {
+      String host = connection.host;
+      int port = connection.port;
+
+      // Create SSH tunnel if enabled
+      if (connection.useSshTunnel) {
+        final tunnelPort = await _sshTunnelService.createTunnel(connection);
+        host = '127.0.0.1';
+        port = tunnelPort;
+        _currentTunnelPort = tunnelPort;
+      }
+
+      _currentConnection = connection;
+
+      final conn = redis.RedisConnection();
+      
+      _command = await conn.connect(host, port);
+
+      // Authenticate if needed
+      if (connection.password != null) {
+        await _command!.send_object(['AUTH', connection.password]);
+      }
+
+      // Select database
+      if (connection.db != 0) {
+        await _command!.send_object(['SELECT', connection.db.toString()]);
+      }
+
+    } catch (e) {
+      _command = null;
+      _currentConnection = null;
+      throw Exception('Failed to connect: $e');
+    }
+  }
+
   Future<void> disconnect() async {
     try {
       await _command?.get_connection().close();
-      await _sshService.closeTunnel();
+      
+      // Close SSH tunnel if exists
+      if (_currentConnection != null) {
+        await _sshTunnelService.closeTunnel(_currentConnection!.id);
+        _currentTunnelPort = null;
+      }
     } finally {
       _command = null;
       _currentConnection = null;
@@ -374,6 +415,17 @@ class RedisService {
       return result ?? 0;
     } catch (e) {
       return 0;
+    }
+  }
+
+  Future<String> getKeyType(String key) async {
+    if (_command == null) return 'unknown';
+    
+    try {
+      final result = await _command!.send_object(['TYPE', key]) as String;
+      return result;
+    } catch (e) {
+      return 'unknown';
     }
   }
 

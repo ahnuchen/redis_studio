@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers/providers.dart';
 import '../core/localization/app_localizations.dart';
 import '../models/redis_key.dart';
-import '../core/services/redis_service.dart';
+import '../services/redis_service.dart';
+import 'stream_view.dart';
+import 'stream_groups_view.dart';
+import 'json_editor.dart';
 
 class KeyValueEditor extends ConsumerStatefulWidget {
   final RedisKey redisKey;
@@ -23,6 +26,7 @@ class _KeyValueEditorState extends ConsumerState<KeyValueEditor> {
   final List<TextEditingController> _setControllers = [];
   final List<Map<String, dynamic>> _zsetItems = [];
   int _ttl = -1;
+  String _streamViewMode = 'messages';
 
   @override
   void initState() {
@@ -280,6 +284,54 @@ class _KeyValueEditorState extends ConsumerState<KeyValueEditor> {
     );
   }
 
+  Widget _buildStreamEditor() {
+    return Column(
+      children: [
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Button(
+              onPressed: () {
+                setState(() {
+                  _streamViewMode = 'messages';
+                });
+              },
+              child: const Text('消息'),
+            ),
+            const SizedBox(width: 8),
+            Button(
+              onPressed: () {
+                setState(() {
+                  _streamViewMode = 'groups';
+                });
+              },
+              child: const Text('消费者组'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: _streamViewMode == 'messages'
+              ? StreamView(
+                  keyName: widget.redisKey.key,
+                  redisService: ref.read(redisServiceProvider),
+                )
+              : StreamGroupsView(
+                  keyName: widget.redisKey.key,
+                  redisService: ref.read(redisServiceProvider),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildJsonEditor() {
+    return JsonEditor(
+      keyName: widget.redisKey.key,
+      redisService: ref.read(redisServiceProvider),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -355,6 +407,12 @@ class _KeyValueEditorState extends ConsumerState<KeyValueEditor> {
                     return _buildSetEditor();
                   case 'zset':
                     return _buildZSetEditor();
+                  case 'stream':
+                    return _buildStreamEditor();
+                  case 'rejson':
+                    return _buildJsonEditor();
+                  case 'json':
+                    return _buildJsonEditor();
                   default:
                     return Text(AppLocalizations.of(context)!.keyTypeNotSupport);
                 }

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers/providers.dart';
 import '../core/localization/app_localizations.dart';
 import '../models/redis_key.dart';
+import 'tree_key_view.dart';
+import 'tree_settings_dialog.dart';
 
 class KeyTreeView extends ConsumerStatefulWidget {
   const KeyTreeView({super.key});
@@ -15,6 +17,9 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
   final TextEditingController _searchController = TextEditingController();
   String _searchPattern = '*';
   bool _isLoading = false;
+  bool _useTreeView = true;
+  String _separator = ':';
+  bool _showCounts = true;
 
   @override
   void initState() {
@@ -46,6 +51,28 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
         _isLoading = false;
       });
     }
+  }
+
+  void _toggleViewMode() {
+    setState(() {
+      _useTreeView = !_useTreeView;
+    });
+  }
+
+  void _showTreeSettings() {
+    showDialog(
+      context: context,
+      builder: (context) => TreeSettingsDialog(
+        currentSeparator: _separator,
+        showCounts: _showCounts,
+        onSettingsChanged: (separator, showCounts) {
+          setState(() {
+            _separator = separator;
+            _showCounts = showCounts;
+          });
+        },
+      ),
+    );
   }
 
   Widget _buildKeyItem(RedisKey key, int level) {
@@ -105,6 +132,11 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
         return Colors.purple;
       case 'zset':
         return Colors.red;
+      case 'stream':
+        return Colors.teal;
+      case 'json':
+      case 'rejson':
+        return Colors.teal;
       default:
         return Colors.grey;
     }
@@ -122,6 +154,11 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
         return FluentIcons.set_action;
       case 'zset':
         return FluentIcons.number_sequence;
+      case 'stream':
+        return FluentIcons.streaming;
+      case 'json':
+      case 'rejson':
+        return FluentIcons.code;
       default:
         return FluentIcons.help;
     }
@@ -145,6 +182,7 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
   Widget build(BuildContext context) {
     final connectionState = ref.watch(redisConnectionProvider);
     final keys = connectionState.keys;
+    final redisService = ref.read(redisServiceProvider);
 
     return Container(
       decoration: BoxDecoration(
@@ -194,18 +232,31 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
                       '${keys.length} keys',
                       style: TextStyle(fontSize: 12, color: Colors.grey[60]),
                     ),
-                    IconButton(
-                      icon: const Icon(FluentIcons.add),
-                      onPressed: () {
-                        // TODO: Add new key dialog
-                      },
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: Icon(_useTreeView ? FluentIcons.folder_list : FluentIcons.list),
+                          onPressed: _toggleViewMode,
+                        ),
+                        if (_useTreeView)
+                          IconButton(
+                            icon: const Icon(FluentIcons.settings),
+                            onPressed: _showTreeSettings,
+                          ),
+                        IconButton(
+                          icon: const Icon(FluentIcons.add),
+                          onPressed: () {
+                            // TODO: Add new key dialog
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          // Key list
+          // Key view
           Expanded(
             child: keys.isEmpty
                 ? Center(
@@ -232,12 +283,21 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
                       ],
                     ),
                   )
-                : ListView.builder(
-                    itemCount: keys.length,
-                    itemBuilder: (context, index) {
-                      return _buildKeyItem(keys[index], 0);
-                    },
-                  ),
+                : _useTreeView
+                    ? TreeKeyView(
+                        redisService: redisService,
+                        onKeySelected: (key) {
+                          final redisKey = keys.firstWhere((k) => k.key == key);
+                          ref.read(redisConnectionProvider.notifier).selectKey(redisKey);
+                        },
+                        separator: _separator,
+                      )
+                    : ListView.builder(
+                        itemCount: keys.length,
+                        itemBuilder: (context, index) {
+                          return _buildKeyItem(keys[index], 0);
+                        },
+                      ),
           ),
         ],
       ),
