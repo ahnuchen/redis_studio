@@ -114,25 +114,25 @@ class CommandMonitorService {
       bool matches = true;
       
       if (commandType != null && commandType.isNotEmpty) {
-        matches &&= cmd['command'].toString().toUpperCase() == commandType.toUpperCase();
+        matches = matches && cmd['command'].toString().toUpperCase() == commandType.toUpperCase();
       }
       
       if (minDuration != null) {
-        matches &&= cmd['duration'] >= minDuration;
+        matches = matches && cmd['duration'] >= minDuration;
       }
       
       if (maxDuration != null) {
-        matches &&= cmd['duration'] <= maxDuration;
+        matches = matches && cmd['duration'] <= maxDuration;
       }
       
       if (startTime != null) {
         final cmdTime = DateTime.fromMillisecondsSinceEpoch(cmd['timestamp']);
-        matches &&= cmdTime.isAfter(startTime);
+        matches = matches && cmdTime.isAfter(startTime);
       }
       
       if (endTime != null) {
         final cmdTime = DateTime.fromMillisecondsSinceEpoch(cmd['timestamp']);
-        matches &&= cmdTime.isBefore(endTime);
+        matches = matches && cmdTime.isBefore(endTime);
       }
       
       return matches;

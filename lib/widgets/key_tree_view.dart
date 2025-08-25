@@ -26,8 +26,8 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
     super.initState();
     _searchController.addListener(() {
       setState(() {
-        _searchPattern = _searchController.text.isEmpty 
-            ? '*' 
+        _searchPattern = _searchController.text.isEmpty
+            ? '*'
             : '*${_searchController.text}*';
       });
     });
@@ -43,9 +43,11 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
     setState(() {
       _isLoading = true;
     });
-    
+
     try {
-      await ref.read(redisConnectionProvider.notifier).refreshKeys(_searchPattern);
+      await ref
+          .read(redisConnectionProvider.notifier)
+          .refreshKeys(_searchPattern);
     } finally {
       setState(() {
         _isLoading = false;
@@ -57,6 +59,25 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
     setState(() {
       _useTreeView = !_useTreeView;
     });
+
+    // 显示切换提示
+    if (mounted) {
+      showDialog(
+        context: context,
+        builder: (context) => ContentDialog(
+          title: Text(_useTreeView ? '已切换到树形视图' : '已切换到列表视图'),
+          content: Text(
+            _useTreeView ? '键值按层级结构显示，便于浏览复杂的数据结构' : '键值以列表形式显示，便于快速查找',
+          ),
+          actions: [
+            Button(
+              child: const Text('确定'),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   void _showTreeSettings() {
@@ -112,7 +133,8 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
           size: 16,
           color: _getTypeColor(key.type),
         ),
-        selected: ref.watch(redisConnectionProvider).selectedKey?.key == key.key,
+        selected:
+            ref.watch(redisConnectionProvider).selectedKey?.key == key.key,
         onPressed: () {
           ref.read(redisConnectionProvider.notifier).selectKey(key);
         },
@@ -173,8 +195,10 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
     final hours = (ttl % 86400) ~/ 3600;
     final minutes = (ttl % 3600) ~/ 60;
 
-    if (days > 0) return '$days${AppLocalizations.of(context)!.days}${hours}${AppLocalizations.of(context)!.hours}';
-    if (hours > 0) return '$hours${AppLocalizations.of(context)!.hours}${minutes}${AppLocalizations.of(context)!.minutes}';
+    if (days > 0)
+      return '$days${AppLocalizations.of(context)!.days}${hours}${AppLocalizations.of(context)!.hours}';
+    if (hours > 0)
+      return '$hours${AppLocalizations.of(context)!.hours}${minutes}${AppLocalizations.of(context)!.minutes}';
     return '$minutes${AppLocalizations.of(context)!.minutes}';
   }
 
@@ -234,20 +258,34 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
                     ),
                     Row(
                       children: [
-                        IconButton(
-                          icon: Icon(_useTreeView ? FluentIcons.folder_list : FluentIcons.list),
-                          onPressed: _toggleViewMode,
-                        ),
-                        if (_useTreeView)
-                          IconButton(
-                            icon: const Icon(FluentIcons.settings),
-                            onPressed: _showTreeSettings,
+                        // 视图模式切换按钮
+                        Tooltip(
+                          message: _useTreeView ? '切换到列表视图' : '切换到树形视图',
+                          child: IconButton(
+                            icon: Icon(
+                              _useTreeView
+                                  ? FluentIcons.list
+                                  : FluentIcons.folder_list,
+                            ),
+                            onPressed: _toggleViewMode,
                           ),
-                        IconButton(
-                          icon: const Icon(FluentIcons.add),
-                          onPressed: () {
-                            // TODO: Add new key dialog
-                          },
+                        ),
+                        // 树形视图设置按钮
+                        if (_useTreeView)
+                          Tooltip(
+                            message: '树形视图设置',
+                            child: IconButton(
+                              icon: const Icon(FluentIcons.settings),
+                              onPressed: _showTreeSettings,
+                            ),
+                          ),
+                        // 添加新键按钮
+                        Tooltip(
+                          message: '添加新键',
+                          child: IconButton(
+                            icon: const Icon(FluentIcons.add),
+                            onPressed: _showAddKeyDialog,
+                          ),
                         ),
                       ],
                     ),
@@ -259,36 +297,15 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
           // Key view
           Expanded(
             child: keys.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(FluentIcons.database, size: 48, color: Colors.grey),
-                        const SizedBox(height: 16),
-                        Text(
-                          connectionState.isConnected
-                              ? AppLocalizations.of(context)!.noKeysFound
-                              : AppLocalizations.of(context)!.notConnected,
-                          style: TextStyle(color: Colors.grey[60]),
-                        ),
-                        if (!connectionState.isConnected) ...[
-                          const SizedBox(height: 8),
-                          FilledButton(
-                            onPressed: () {
-                              // TODO: Navigate to connections page
-                            },
-                            child: Text(AppLocalizations.of(context)!.connectToRedis),
-                          ),
-                        ],
-                      ],
-                    ),
-                  )
+                ? _buildEmptyState(connectionState)
                 : _useTreeView
                     ? TreeKeyView(
                         redisService: redisService,
                         onKeySelected: (key) {
                           final redisKey = keys.firstWhere((k) => k.key == key);
-                          ref.read(redisConnectionProvider.notifier).selectKey(redisKey);
+                          ref
+                              .read(redisConnectionProvider.notifier)
+                              .selectKey(redisKey);
                         },
                         separator: _separator,
                       )
@@ -298,6 +315,87 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
                           return _buildKeyItem(keys[index], 0);
                         },
                       ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(RedisConnectionState connectionState) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            connectionState.isConnected
+                ? FluentIcons.search
+                : FluentIcons.database,
+            size: 48,
+            color: Colors.grey,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            connectionState.isConnected
+                ? AppLocalizations.of(context)!.noKeysFound
+                : AppLocalizations.of(context)!.notConnected,
+            style: TextStyle(color: Colors.grey[60]),
+          ),
+          if (connectionState.isConnected) ...[
+            const SizedBox(height: 8),
+            Text(
+              '尝试使用不同的搜索模式，如: * 或 user:*',
+              style: TextStyle(fontSize: 12, color: Colors.grey[80]),
+            ),
+          ],
+          if (!connectionState.isConnected) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () {
+                // TODO: Navigate to connections page
+              },
+              child: Text(AppLocalizations.of(context)!.connectToRedis),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  void _showAddKeyDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => ContentDialog(
+        title: const Text('添加新键'),
+        content: SizedBox(
+          width: 400,
+          height: 300,
+          child: Column(
+            children: [
+              TextBox(
+                placeholder: '键名 (例如: user:123)',
+                onSubmitted: (value) {
+                  if (value.isNotEmpty) {
+                    // TODO: 实现添加新键的逻辑
+                    Navigator.pop(context);
+                  }
+                },
+              ),
+              const SizedBox(height: 16),
+              const Text('数据类型选择'),
+            ],
+          ),
+        ),
+        actions: [
+          Button(
+            child: const Text('取消'),
+            onPressed: () => Navigator.pop(context),
+          ),
+          Button(
+            child: const Text('添加'),
+            onPressed: () {
+              // TODO: 实现添加逻辑
+              Navigator.pop(context);
+            },
           ),
         ],
       ),
