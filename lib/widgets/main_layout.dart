@@ -83,8 +83,10 @@ class _MainPageState extends ConsumerState<MainPage> {
 
   Widget _buildRedisManager() {
     final connectionState = ref.watch(redisConnectionProvider);
-    
-    print('连接状态: isConnected=${connectionState.isConnected}, connections=${connectionState.connections.length}, keys=${connectionState.keys.length}');
+
+    print(
+      '连接状态: isConnected=${connectionState.isConnected}, connections=${connectionState.connections.length}, keys=${connectionState.keys.length}',
+    );
 
     // 如果没有连接，显示欢迎页面
     if (connectionState.connections.isEmpty) {
@@ -118,9 +120,7 @@ class _MainPageState extends ConsumerState<MainPage> {
 
   Widget _buildConnectionPrompt() {
     return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('Redis Studio'),
-      ),
+      header: PageHeader(title: const Text('Redis Studio')),
       content: SingleChildScrollView(
         child: Center(
           child: Column(
@@ -367,10 +367,7 @@ class _MainPageState extends ConsumerState<MainPage> {
         children: [
           const Icon(FluentIcons.select_all, size: 64, color: Colors.grey),
           const SizedBox(height: 16),
-          Text(
-            '选择一个键来查看和编辑',
-            style: FluentTheme.of(context).typography.title,
-          ),
+          Text('选择一个键来查看和编辑', style: FluentTheme.of(context).typography.title),
           const SizedBox(height: 8),
           Text(
             '在左侧面板中选择一个Redis键，或使用控制台执行命令',
@@ -469,7 +466,9 @@ class _MainPageState extends ConsumerState<MainPage> {
           child: ConnectionEditor(
             config: null,
             onSave: (newConfig) {
-              ref.read(redisConnectionProvider.notifier).addConnectionFromConfig(newConfig);
+              ref
+                  .read(redisConnectionProvider.notifier)
+                  .addConnectionFromConfig(newConfig);
               Navigator.of(context).pop();
             },
           ),
@@ -486,7 +485,7 @@ class _MainPageState extends ConsumerState<MainPage> {
 
   Widget _buildConnectionsList() {
     final connectionState = ref.watch(redisConnectionProvider);
-    
+
     return ScaffoldPage(
       header: PageHeader(
         title: const Text('Redis连接管理'),
@@ -503,7 +502,8 @@ class _MainPageState extends ConsumerState<MainPage> {
       content: Column(
         children: [
           // 连接状态指示器
-          if (connectionState.isConnected && connectionState.currentConnection != null)
+          if (connectionState.isConnected &&
+              connectionState.currentConnection != null)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
@@ -523,22 +523,24 @@ class _MainPageState extends ConsumerState<MainPage> {
                   ),
                   const Spacer(),
                   Button(
-                    onPressed: () => ref.read(redisConnectionProvider.notifier).disconnect(),
+                    onPressed: () =>
+                        ref.read(redisConnectionProvider.notifier).disconnect(),
                     child: const Text('断开连接'),
                   ),
                 ],
               ),
             ),
-          
+
           // 连接列表
           Expanded(
             child: ListView.builder(
               itemCount: connectionState.connections.length,
               itemBuilder: (context, index) {
                 final connection = connectionState.connections[index];
-                final isCurrentConnection = connectionState.isConnected && 
+                final isCurrentConnection =
+                    connectionState.isConnected &&
                     connectionState.currentConnection?.id == connection.id;
-                
+
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
@@ -548,7 +550,10 @@ class _MainPageState extends ConsumerState<MainPage> {
                         if (isCurrentConnection) ...[
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.green.lightest,
                               borderRadius: BorderRadius.circular(4),
@@ -566,7 +571,9 @@ class _MainPageState extends ConsumerState<MainPage> {
                     ),
                     subtitle: Text('${connection.host}:${connection.port}'),
                     leading: Icon(
-                      isCurrentConnection ? FluentIcons.plug_connected : FluentIcons.plug_disconnected,
+                      isCurrentConnection
+                          ? FluentIcons.plug_connected
+                          : FluentIcons.plug_disconnected,
                       color: isCurrentConnection ? Colors.green : Colors.grey,
                     ),
                     trailing: Row(
@@ -582,7 +589,8 @@ class _MainPageState extends ConsumerState<MainPage> {
                           ),
                         IconButton(
                           icon: const Icon(FluentIcons.edit),
-                          onPressed: () => _showEditConnectionDialog(connection),
+                          onPressed: () =>
+                              _showEditConnectionDialog(connection),
                         ),
                         IconButton(
                           icon: const Icon(FluentIcons.delete),
@@ -601,11 +609,13 @@ class _MainPageState extends ConsumerState<MainPage> {
   }
 
   Future<void> _connectToRedis(RedisConnection connection) async {
-    print('尝试连接到Redis: ${connection.name} (${connection.host}:${connection.port})');
+    print(
+      '尝试连接到Redis: ${connection.name} (${connection.host}:${connection.port})',
+    );
     try {
       await ref.read(redisConnectionProvider.notifier).connect(connection);
       print('连接成功！');
-      
+
       // 显示连接成功提示
       if (mounted) {
         showDialog(
@@ -660,7 +670,9 @@ class _MainPageState extends ConsumerState<MainPage> {
               database: connection.db,
             ),
             onSave: (newConfig) {
-              ref.read(redisConnectionProvider.notifier).updateConnection(connection.id, newConfig);
+              ref
+                  .read(redisConnectionProvider.notifier)
+                  .updateConnection(connection.id, newConfig);
               Navigator.of(context).pop();
             },
           ),
@@ -689,7 +701,9 @@ class _MainPageState extends ConsumerState<MainPage> {
           Button(
             child: const Text('删除'),
             onPressed: () {
-              ref.read(redisConnectionProvider.notifier).removeConnection(connection);
+              ref
+                  .read(redisConnectionProvider.notifier)
+                  .removeConnection(connection);
               Navigator.pop(context);
             },
           ),
