@@ -1,6 +1,6 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../widgets/split_view.dart';
+import 'package:split_view/split_view.dart';
 import '../widgets/key_tree_view.dart';
 import '../widgets/console_view.dart';
 import '../widgets/monitoring_view.dart';
@@ -13,7 +13,7 @@ import '../widgets/cli_console_view.dart';
 import '../widgets/key_value_editor.dart';
 import '../widgets/database_selector.dart';
 import '../widgets/key_filter_view.dart';
-import '../widgets/tab_bar.dart';
+import '../widgets/key_tabs_view.dart';
 import '../pages/connections_page.dart';
 import '../pages/settings_page.dart';
 import '../widgets/feature_guide.dart';
@@ -102,19 +102,24 @@ class _MainPageState extends ConsumerState<MainPage> {
 
     // 如果已连接，显示主界面
     print('显示主界面');
-    return Column(
-      children: [
-        _buildFeatureTabs(),
-        Expanded(
-          child: SplitView(
-            left: _buildLeftPanel(),
-            right: _buildRightPanel(),
-            initialRatio: 0.25,
-            minLeftWidth: 200,
-            minRightWidth: 300,
-          ),
-        ),
-      ],
+    return SplitView(
+      viewMode: SplitViewMode.Horizontal,
+      indicator: SplitIndicator(viewMode: SplitViewMode.Horizontal),
+      activeIndicator: SplitIndicator(
+        viewMode: SplitViewMode.Horizontal,
+        isActive: true,
+      ),
+      controller: SplitViewController(
+        weights: [0.25, 0.75],
+        limits: [
+          WeightLimit(min: 0.2, max: 0.5), // 左侧面板限制
+          WeightLimit(min: 0.5, max: 0.8), // 右侧面板限制
+        ],
+      ),
+      children: [_buildLeftPanel(), const KeyTabsView()],
+      onWeightChanged: (weights) {
+        print('Split view weights changed: $weights');
+      },
     );
   }
 
@@ -216,38 +221,6 @@ class _MainPageState extends ConsumerState<MainPage> {
     );
   }
 
-  Widget _buildFeatureTabs() {
-    final connectionState = ref.watch(redisConnectionProvider);
-
-    return Container(
-      height: 40,
-      decoration: BoxDecoration(
-        color: Colors.grey[20],
-        border: Border(bottom: BorderSide(color: Colors.grey[30]!)),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: 16),
-          Text(
-            '功能面板',
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              color: Colors.grey[130],
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(child: TabBar()),
-          const SizedBox(width: 16),
-          // 添加帮助按钮
-          IconButton(
-            icon: const Icon(FluentIcons.help),
-            onPressed: _showHelpDialog,
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildLeftPanel() {
     return Column(
       children: [
@@ -274,107 +247,6 @@ class _MainPageState extends ConsumerState<MainPage> {
         const KeyFilterView(),
         Expanded(child: const KeyTreeView()),
       ],
-    );
-  }
-
-  Widget _buildRightPanel() {
-    final connectionState = ref.watch(redisConnectionProvider);
-
-    switch (connectionState.selectedTab) {
-      case 'console':
-        return _buildTabContent('控制台', FluentIcons.code, const ConsoleView());
-      case 'monitor':
-        return _buildTabContent(
-          '性能监控',
-          FluentIcons.chart,
-          const MonitoringView(),
-        );
-      case 'slowlog':
-        return _buildTabContent(
-          '慢查询日志',
-          FluentIcons.timer,
-          const SlowLogView(),
-        );
-      case 'memory':
-        return _buildTabContent(
-          '内存分析',
-          FluentIcons.info,
-          const MemoryAnalysisView(),
-        );
-      case 'ttl':
-        return _buildTabContent(
-          'TTL管理',
-          FluentIcons.timer,
-          const TTLManagerView(),
-        );
-      case 'importexport':
-        return _buildTabContent(
-          '导入导出',
-          FluentIcons.import,
-          const ImportExportView(),
-        );
-      case 'batchops':
-        return _buildTabContent(
-          '批量操作',
-          FluentIcons.edit,
-          const BatchOperationView(),
-        );
-      case 'cli':
-        return _buildTabContent(
-          'CLI控制台',
-          FluentIcons.command_prompt,
-          const CLIConsoleView(),
-        );
-      default:
-        final selectedKey = connectionState.selectedKey;
-        if (selectedKey != null) {
-          return _buildTabContent(
-            '键值编辑',
-            FluentIcons.edit,
-            KeyValueEditor(redisKey: selectedKey),
-          );
-        }
-        return _buildWelcomePanel();
-    }
-  }
-
-  Widget _buildTabContent(String title, IconData icon, Widget content) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.grey[10],
-            border: Border(bottom: BorderSide(color: Colors.grey[30]!)),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, size: 16),
-              const SizedBox(width: 8),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-            ],
-          ),
-        ),
-        Expanded(child: content),
-      ],
-    );
-  }
-
-  Widget _buildWelcomePanel() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(FluentIcons.select_all, size: 64, color: Colors.grey),
-          const SizedBox(height: 16),
-          Text('选择一个键来查看和编辑', style: FluentTheme.of(context).typography.title),
-          const SizedBox(height: 8),
-          Text(
-            '在左侧面板中选择一个Redis键，或使用控制台执行命令',
-            style: TextStyle(color: Colors.grey[80]),
-          ),
-        ],
-      ),
     );
   }
 
