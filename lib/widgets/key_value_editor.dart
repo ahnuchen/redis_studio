@@ -3,11 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers/providers.dart';
 import '../core/localization/app_localizations.dart';
 import '../models/redis_key.dart';
-import '../services/redis_service.dart';
+import '../core/services/redis_service.dart';
 import 'stream_view.dart';
 import 'stream_groups_view.dart';
 import 'json_editor.dart';
-import '../widgets/formatter_selector.dart';
 import '../widgets/data_viewer_simple.dart';
 
 class KeyValueEditor extends ConsumerStatefulWidget {
@@ -158,13 +157,10 @@ class _KeyValueEditorState extends ConsumerState<KeyValueEditor> {
         Row(
           children: [
             Expanded(
-              child: FormatterSelector(
-                value: _stringController.text,
-                onFormatted: (formatted) {
-                  setState(() {
-                    _stringController.text = formatted;
-                  });
-                },
+              child: TextBox(
+                controller: _stringController,
+                maxLines: 10,
+                style: const TextStyle(fontFamily: 'Courier New'),
               ),
             ),
             const SizedBox(width: 8),
@@ -196,11 +192,6 @@ class _KeyValueEditorState extends ConsumerState<KeyValueEditor> {
           ],
         ),
         const SizedBox(height: 8),
-        TextBox(
-          controller: _stringController,
-          maxLines: 10,
-          style: const TextStyle(fontFamily: 'Courier New'),
-        ),
       ],
     );
   }

@@ -10,7 +10,6 @@ import '../widgets/ttl_manager_view.dart';
 import '../widgets/import_export_view.dart';
 import '../widgets/batch_operation_view.dart';
 import '../widgets/cli_console_view.dart';
-import '../features/formatter/custom_formatter_page.dart';
 import '../widgets/key_value_editor.dart';
 import '../widgets/database_selector.dart';
 import '../widgets/key_filter_view.dart';

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:redis/redis.dart' as redis;
 import '../../models/redis_connection.dart';
 import '../../models/redis_key.dart';
@@ -437,6 +438,204 @@ class RedisService {
       return (result[1] as List).map((item) => item.toString()).toList();
     } catch (e) {
       return [];
+    }
+  }
+
+  // Redis Streams methods
+  Future<List<RedisStreamEntry>> xRead(String key, {String start = '0', int count = 100}) async {
+    if (_command == null) return [];
+    
+    try {
+      final result = await _command!.send_object(['XREAD', 'STREAMS', key, start]) as List?;
+      if (result == null || result.isEmpty) return [];
+      
+      final entries = <RedisStreamEntry>[];
+      for (final stream in result) {
+        final streamName = stream[0] as String;
+        final messages = stream[1] as List;
+        for (final message in messages) {
+          final id = message[0] as String;
+          final fields = message[1] as List;
+          final data = <String, String>{};
+          for (var i = 0; i < fields.length; i += 2) {
+            data[fields[i]] = fields[i + 1];
+          }
+          entries.add(RedisStreamEntry(id: id, fields: data));
+        }
+      }
+      return entries;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<int> xLen(String key) async {
+    if (_command == null) return 0;
+    
+    try {
+      final result = await _command!.send_object(['XLEN', key]) as int?;
+      return result ?? 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  Future<String?> xAdd(String key, Map<String, String> fields, {String? id = '*'}) async {
+    if (_command == null) return null;
+    
+    try {
+      final args = ['XADD', key, id!];
+      fields.forEach((k, v) {
+        args.addAll([k, v]);
+      });
+      
+      final result = await _command!.send_object(args) as String?;
+      return result;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<int> xDel(String key, List<String> ids) async {
+    if (_command == null) return 0;
+    
+    try {
+      final args = ['XDEL', key, ...ids];
+      final result = await _command!.send_object(args) as int?;
+      return result ?? 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  // Stream Groups methods
+  Future<List<RedisStreamGroup>> xInfoGroups(String key) async {
+    if (_command == null) return [];
+    
+    try {
+      final result = await _command!.send_object(['XINFO', 'GROUPS', key]) as List?;
+      if (result == null) return [];
+      
+      final groups = <RedisStreamGroup>[];
+      for (final group in result) {
+        final groupData = group as List;
+        groups.add(RedisStreamGroup(
+          name: groupData[1] as String,
+          consumers: int.parse(groupData[3].toString()),
+          pending: int.parse(groupData[5].toString()),
+          lastDeliveredId: groupData[7] as String,
+        ));
+      }
+      return groups;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<List<RedisStreamConsumer>> xInfoConsumers(String key, String groupName) async {
+    if (_command == null) return [];
+    
+    try {
+      final result = await _command!.send_object(['XINFO', 'CONSUMERS', key, groupName]) as List?;
+      if (result == null) return [];
+      
+      final consumers = <RedisStreamConsumer>[];
+      for (final consumer in result) {
+        final consumerData = consumer as List;
+        consumers.add(RedisStreamConsumer(
+          name: consumerData[1] as String,
+          group: '', // Default empty group
+          pendingMessages: int.parse(consumerData[3].toString()),
+          lastDeliveredId: '0-0', // Default
+        ));
+      }
+      return consumers;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<bool> xGroupCreate(String key, String groupName, {String id = '0'}) async {
+    if (_command == null) return false;
+    
+    try {
+      await _command!.send_object(['XGROUP', 'CREATE', key, groupName, id, 'MKSTREAM']);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> xGroupDestroy(String key, String groupName) async {
+    if (_command == null) return false;
+    
+    try {
+      await _command!.send_object(['XGROUP', 'DESTROY', key, groupName]);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // RedisJSON methods
+  Future<dynamic> jsonGet(String key, {String path = r'$'}) async {
+    if (_command == null) return null;
+    
+    try {
+      final result = await _command!.send_object(['JSON.GET', key, path]);
+      if (result == null) return null;
+      
+      if (result is String) {
+        return jsonDecode(result);
+      }
+      return result;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<bool> jsonSet(String key, String path, dynamic value) async {
+    if (_command == null) return false;
+    
+    try {
+      final jsonValue = jsonEncode(value);
+      await _command!.send_object(['JSON.SET', key, path, jsonValue]);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<int> jsonDel(String key, {String path = r'$'}) async {
+    if (_command == null) return 0;
+    
+    try {
+      final result = await _command!.send_object(['JSON.DEL', key, path]) as int?;
+      return result ?? 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  Future<List<String>> jsonObjKeys(String key, {String path = r'$'}) async {
+    if (_command == null) return [];
+    
+    try {
+      final result = await _command!.send_object(['JSON.OBJKEYS', key, path]) as List?;
+      return result?.map((e) => e.toString()).toList() ?? [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<int> jsonObjLen(String key, {String path = r'$'}) async {
+    if (_command == null) return 0;
+    
+    try {
+      final result = await _command!.send_object(['JSON.OBJLEN', key, path]) as int?;
+      return result ?? 0;
+    } catch (e) {
+      return 0;
     }
   }
 }

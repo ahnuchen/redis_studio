@@ -97,7 +97,6 @@ class _ImportExportViewState extends ConsumerState<ImportExportView> {
             const Text('导出数据', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
             const SizedBox(height: 16),
             TextBox(
-              header: '模式过滤',
               placeholder: '输入模式 (如: user:*, cache:*)',
               controller: TextEditingController(text: _pattern),
               onChanged: (value) {
@@ -108,7 +107,6 @@ class _ImportExportViewState extends ConsumerState<ImportExportView> {
             ),
             const SizedBox(height: 16),
             ComboBox<String>(
-              header: '格式',
               value: _exportFormat,
               items: const [
                 ComboBoxItem(value: 'json', child: Text('JSON')),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/redis_stream.dart';
-import '../services/redis_service.dart';
+import '../core/services/redis_service.dart';
 
 class StreamView extends StatefulWidget {
   final String keyName;
@@ -34,13 +34,8 @@ class _StreamViewState extends State<StreamView> {
     });
 
     try {
-      final results = await Future.wait([
-        widget.redisService.xRead(widget.keyName),
-        widget.redisService.xLen(widget.keyName),
-      ]);
-      
-      final entries = results[0] as List<RedisStreamEntry>;
-      final length = results[1] as int?;
+      final entries = await widget.redisService.xRead(widget.keyName);
+      final length = await widget.redisService.xLen(widget.keyName);
 
       setState(() {
         _entries = entries;

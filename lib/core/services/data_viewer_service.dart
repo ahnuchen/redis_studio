@@ -56,7 +56,7 @@ class DataViewerService {
       
       // 尝试Deflate解压
       try {
-        final deflateBytes = Inflate().getBytes(bytes);
+        final deflateBytes = Inflate(bytes).getBytes();
         results['deflate'] = utf8.decode(deflateBytes);
         results['deflate_success'] = true;
       } catch (e) {

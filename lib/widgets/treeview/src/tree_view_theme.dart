@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:ui' as ui show hashValues;
 
 import 'expander_theme_data.dart';
 import 'tree_node.dart';
@@ -154,7 +155,7 @@ class TreeViewTheme {
 
   @override
   int get hashCode {
-    return hashValues(
+    return ui.hashValues(
         colorScheme,
         levelPadding,
         iconPadding,

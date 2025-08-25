@@ -17,7 +17,6 @@ class _CLIConsoleViewState extends ConsumerState<CLIConsoleView> {
   final List<Map<String, dynamic>> _output = [];
   int _historyIndex = -1;
   bool _isLoading = false;
-  bool _showHistory = false;
 
   @override
   void initState() {
@@ -262,26 +261,7 @@ class _CLIConsoleViewState extends ConsumerState<CLIConsoleView> {
   }
 
   void _showHelp() {
-    const helpText = '''
-Redis CLI Console Commands:
-
-Built-in commands:
-  help           - Show this help message
-  clear          - Clear the console output
-  history        - Show command history
-
-Redis commands examples:
-  GET key        - Get value of key
-  SET key value  - Set key to value
-  DEL key        - Delete key
-  KEYS pattern   - Find keys matching pattern
-  INFO           - Get server information
-  PING           - Ping the server
-  FLUSHDB        - Remove all keys from current database
-  FLUSHALL       - Remove all keys from all databases
-
-Type any Redis command to execute it.
-'''.trim();
+    const helpText = 'Redis CLI Console Commands:\n\nBuilt-in commands:\n  help           - Show this help message\n  clear          - Clear the console output\n  history        - Show command history\n\nRedis commands examples:\n  GET key        - Get value of key\n  SET key value  - Set key to value\n  DEL key        - Delete key\n  KEYS pattern   - Find keys matching pattern\n  INFO           - Get server information\n  PING           - Ping the server\n  FLUSHDB        - Remove all keys from current database\n  FLUSHALL       - Remove all keys from all databases\n\nType any Redis command to execute it.';
 
     _output.add({
       'type': 'system',

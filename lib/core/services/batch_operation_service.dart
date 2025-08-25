@@ -24,8 +24,8 @@ class BatchOperationService {
     try {
       do {
         final result = await _redisService.executeCommand('SCAN $cursor MATCH $pattern COUNT $count');
-        cursor = result[0];
-        final batchKeys = List<String>.from(result[1]);
+        cursor = result[0].toString();
+        final batchKeys = List<String>.from(result[1] as List);
         keys.addAll(batchKeys);
       } while (cursor != '0');
     } catch (e) {

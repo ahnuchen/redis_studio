@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/redis_stream.dart';
-import '../services/redis_service.dart';
+import '../core/services/redis_service.dart';
 
 class StreamGroupsView extends StatefulWidget {
   final String keyName;

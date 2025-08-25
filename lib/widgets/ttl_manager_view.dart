@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/providers/providers.dart';
 import '../core/services/ttl_service.dart';
+import 'dart:convert';
 
 class TTLManagerView extends ConsumerStatefulWidget {
   const TTLManagerView({super.key});
@@ -162,7 +163,7 @@ class _TTLManagerViewState extends ConsumerState<TTLManagerView> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.lighter,
+        color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -271,9 +272,13 @@ class _TTLManagerViewState extends ConsumerState<TTLManagerView> {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Chip(
-            text: Text('${key['ttl']}秒后过期'),
-            backgroundColor: _getTTLColor(key['ttl'] as int),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: _getTTLColor(key['ttl'] as int),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text('${key['ttl']}秒后过期', style: const TextStyle(fontSize: 12)),
           ),
           const SizedBox(width: 8),
           IconButton(

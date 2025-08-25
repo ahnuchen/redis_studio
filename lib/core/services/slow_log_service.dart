@@ -1,4 +1,5 @@
 import '../services/redis_service.dart';
+import 'dart:convert';
 
 class SlowLogService {
   final RedisService _redisService;
@@ -117,25 +118,25 @@ class SlowLogService {
       bool matches = true;
       
       if (command != null && command.isNotEmpty) {
-        matches &&= log['command'].toString().toLowerCase().contains(command.toLowerCase());
+        matches = matches && log['command'].toString().toLowerCase().contains(command.toLowerCase());
       }
       
       if (minDuration != null) {
-        matches &&= log['duration'] >= minDuration;
+        matches = matches && log['duration'] >= minDuration;
       }
       
       if (maxDuration != null) {
-        matches &&= log['duration'] <= maxDuration;
+        matches = matches && log['duration'] <= maxDuration;
       }
       
       if (startTime != null) {
         final logTime = DateTime.fromMillisecondsSinceEpoch(log['timestamp'] * 1000);
-        matches &&= logTime.isAfter(startTime);
+        matches = matches && logTime.isAfter(startTime);
       }
       
       if (endTime != null) {
         final logTime = DateTime.fromMillisecondsSinceEpoch(log['timestamp'] * 1000);
-        matches &&= logTime.isBefore(endTime);
+        matches = matches && logTime.isBefore(endTime);
       }
       
       return matches;
@@ -144,7 +145,7 @@ class SlowLogService {
 
   /// 导出慢查询日志为JSON
   String exportToJson(List<Map<String, dynamic>> logs) {
-    return jsonEncode(logs);
+    return json.encode(logs);
   }
 
   /// 导出慢查询日志为CSV

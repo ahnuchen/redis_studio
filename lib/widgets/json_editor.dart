@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/redis_json.dart';
-import '../services/redis_service.dart';
+import '../core/services/redis_service.dart';
 
 class JsonEditor extends StatefulWidget {
   final String keyName;
@@ -101,7 +101,7 @@ class _JsonEditorState extends State<JsonEditor> {
     );
 
     if (confirmed == true) {
-      final result = await widget.redisService.jsonDel(widget.keyName, path);
+      final result = await widget.redisService.jsonDel(widget.keyName, path: path);
       if (result != null && result > 0) {
         _loadJsonData();
       }

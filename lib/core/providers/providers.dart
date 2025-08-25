@@ -30,11 +30,6 @@ final memoryAnalysisServiceProvider = Provider<MemoryAnalysisService>((ref) {
   return MemoryAnalysisService();
 });
 
-// Custom Formatter Service Provider
-final customFormatterServiceProvider = Provider<CustomFormatterService>((ref) {
-  return CustomFormatterService();
-});
-
 // Data Viewer Service Provider
 final dataViewerServiceProvider = Provider<DataViewerService>((ref) {
   return DataViewerService();

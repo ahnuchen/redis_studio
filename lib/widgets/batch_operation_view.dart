@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'dart:convert';
 import '../core/providers/providers.dart';
 import '../core/services/batch_operation_service.dart';
 
@@ -118,8 +119,7 @@ class _BatchOperationViewState extends ConsumerState<BatchOperationView> {
             const Text('过滤条件', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 16),
             TextBox(
-              header: '模式匹配',
-              placeholder: '如: user:*, cache:*',
+              placeholder: '模式匹配 (如: user:*, cache:*)',
               controller: _patternController,
               onChanged: (value) {
                 setState(() {
@@ -129,8 +129,7 @@ class _BatchOperationViewState extends ConsumerState<BatchOperationView> {
             ),
             const SizedBox(height: 16),
             TextBox(
-              header: '正则表达式',
-              placeholder: '如: ^user_\d+$, .*\.tmp$',
+              placeholder: r'正则表达式 (如: ^user_+$, .*\.tmp$)',
               controller: _regexController,
               onChanged: (value) {
                 setState(() {
@@ -188,14 +187,12 @@ class _BatchOperationViewState extends ConsumerState<BatchOperationView> {
     switch (_operationType) {
       case 'rename':
         return TextBox(
-          header: '重命名模式',
-          placeholder: '如: old_ -> new_, *.tmp -> *.backup',
+          placeholder: '重命名模式 (如: old_ -> new_, *.tmp -> *.backup)',
           controller: _renamePatternController,
         );
       case 'set_ttl':
         return TextBox(
-          header: 'TTL值 (秒)',
-          placeholder: '如: 3600 (1小时)',
+          placeholder: 'TTL值 (秒) (如: 3600 (1小时))',
           controller: _ttlController,
         );
       default:
@@ -273,7 +270,14 @@ class _BatchOperationViewState extends ConsumerState<BatchOperationView> {
           return Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Chip(text: Text(info['type'])),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(info['type'], style: const TextStyle(fontSize: 12)),
+              ),
               const SizedBox(width: 8),
               Text('TTL: ${info['ttl']}'),
             ],

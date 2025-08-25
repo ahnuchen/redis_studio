@@ -202,16 +202,17 @@ class TTLService {
             maxTTL = ttl > maxTTL ? ttl : maxTTL;
             
             // 分类统计
+            final ttlDist = stats['ttl_distribution'] as Map<String, dynamic>;
             if (ttl <= 3600) {
-              stats['ttl_distribution']['0-1h'] = (stats['ttl_distribution']['0-1h'] as int) + 1;
+              ttlDist['0-1h'] = (ttlDist['0-1h'] as int) + 1;
             } else if (ttl <= 21600) {
-              stats['ttl_distribution']['1-6h'] = (stats['ttl_distribution']['1-6h'] as int) + 1;
+              ttlDist['1-6h'] = (ttlDist['1-6h'] as int) + 1;
             } else if (ttl <= 86400) {
-              stats['ttl_distribution']['6-24h'] = (stats['ttl_distribution']['6-24h'] as int) + 1;
+              ttlDist['6-24h'] = (ttlDist['6-24h'] as int) + 1;
             } else if (ttl <= 604800) {
-              stats['ttl_distribution']['1-7d'] = (stats['ttl_distribution']['1-7d'] as int) + 1;
+              ttlDist['1-7d'] = (ttlDist['1-7d'] as int) + 1;
             } else {
-              stats['ttl_distribution']['7d+'] = (stats['ttl_distribution']['7d+'] as int) + 1;
+              ttlDist['7d+'] = (ttlDist['7d+'] as int) + 1;
             }
           }
         }

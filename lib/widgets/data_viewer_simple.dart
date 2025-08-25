@@ -23,7 +23,7 @@ class _DataViewerSimpleState extends ConsumerState<DataViewerSimple> {
   Widget build(BuildContext context) {
     return ScaffoldPage(
       header: PageHeader(
-        title: Text('数据查看器${keyName != null ? ' - $keyName' : ''}'),
+        title: Text('数据查看器${widget.keyName != null ? ' - ${widget.keyName}' : ''}'),
       ),
       content: Column(
         children: [

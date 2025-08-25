@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/providers/providers.dart';
 import '../core/services/slow_log_service.dart';
+import 'dart:convert';
 
 class SlowLogView extends ConsumerStatefulWidget {
   const SlowLogView({super.key});
@@ -229,9 +230,13 @@ class _SlowLogViewState extends ConsumerState<SlowLogView> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                Chip(
-                  text: Text('${log['duration']} ms'),
-                  backgroundColor: _getDurationColor(log['duration']),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _getDurationColor(log['duration']),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text('${log['duration']} ms', style: const TextStyle(fontSize: 12)),
                 ),
               ],
             ),
