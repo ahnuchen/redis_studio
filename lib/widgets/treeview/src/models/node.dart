@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 
@@ -169,7 +168,7 @@ class Node<T> {
 
   @override
   int get hashCode {
-    return hashValues(
+    return Object.hashAll([
       key,
       label,
       icon,
@@ -178,7 +177,7 @@ class Node<T> {
       expanded,
       parent,
       children,
-    );
+    ]);
   }
 
   @override

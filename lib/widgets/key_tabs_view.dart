@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers/providers.dart';
 import '../models/redis_key.dart';
 import 'key_value_editor.dart';
+import 'key_list_editor.dart';
 import 'console_view.dart';
 import 'monitoring_view.dart';
 import 'slow_log_view.dart';
@@ -52,6 +53,11 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
   
   List<Tab> _buildFeatureTabs() {
     return [
+      Tab(
+        text: const Text('键值列表'),
+        icon: const Icon(FluentIcons.folder_list),
+        body: const KeyListEditor(),
+      ),
       Tab(
         text: const Text('控制台'),
         icon: const Icon(FluentIcons.code),

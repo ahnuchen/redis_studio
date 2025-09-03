@@ -308,6 +308,7 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
                               .selectKey(redisKey);
                         },
                         separator: _separator,
+                        keys: keys,
                       )
                     : ListView.builder(
                         itemCount: keys.length,

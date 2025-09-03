@@ -265,16 +265,23 @@ class RedisConnectionNotifier extends StateNotifier<RedisConnectionState> {
 
   Future<void> connect(RedisConnection connection) async {
     try {
+      print('开始连接到Redis: ${connection.name}');
       state = state.copyWith(isLoading: true, error: null);
       
       await _redisService.connectWithSsh(connection);
+      print('Redis连接成功');
+      
       state = state.copyWith(
         currentConnection: connection,
         isConnected: true,
         isLoading: false,
       );
+      
+      print('开始加载keys...');
       await loadKeys();
+      print('Keys加载完成，共 ${state.keys.length} 个keys');
     } catch (e) {
+      print('Redis连接失败: $e');
       state = state.copyWith(
         isLoading: false,
         error: e.toString(),
@@ -292,6 +299,30 @@ class RedisConnectionNotifier extends StateNotifier<RedisConnectionState> {
   }
 
   Future<void> loadKeys({String pattern = '*'}) async {
+    if (!state.isConnected) {
+      print('未连接到Redis，无法加载keys');
+      return;
+    }
+    
+    try {
+      print('开始加载keys，模式: $pattern');
+      state = state.copyWith(isLoading: true);
+      final keys = await _redisService.getKeys(pattern: pattern);
+      print('从Redis获取到 ${keys.length} 个keys');
+      state = state.copyWith(
+        keys: keys,
+        isLoading: false,
+      );
+    } catch (e) {
+      print('加载keys失败: $e');
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  Future<void> refreshKeys(String pattern) async {
     if (!state.isConnected) return;
     
     try {
@@ -435,7 +466,4 @@ class RedisConnectionNotifier extends StateNotifier<RedisConnectionState> {
     }
   }
 
-  Future<void> refreshKeys(String pattern) async {
-    await loadKeys(pattern: pattern);
   }
-}

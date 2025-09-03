@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_treeview/src/tree_view_theme.dart';
+import 'tree_view_theme.dart';
 
 const double _kDefaultExpanderSize = 30.0;
 
@@ -130,5 +130,5 @@ class ExpanderThemeData {
 
   @override
   int get hashCode =>
-      hashValues(color, position, type, size, modifier, animated);
+      Object.hashAll([color, position, type, size, modifier, animated]);
 }

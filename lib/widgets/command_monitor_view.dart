@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'dart:convert';
 import '../core/providers/providers.dart';
 import '../core/services/command_monitor_service.dart';
 
@@ -228,9 +229,14 @@ class _CommandMonitorViewState extends ConsumerState<CommandMonitorView> {
               spacing: 8,
               runSpacing: 8,
               children: commandCounts.entries.map((entry) {
-                return Chip(
-                  text: Text('${entry.key}: ${entry.value}'),
-                  backgroundColor: Colors.blue.lighter,
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.blue),
+                  ),
+                  child: Text('${entry.key}: ${entry.value}'),
                 );
               }).toList(),
             ),
@@ -270,14 +276,22 @@ class _CommandMonitorViewState extends ConsumerState<CommandMonitorView> {
           children: [
             Row(
               children: [
-                Chip(
-                  text: Text(cmd['command']),
-                  backgroundColor: _getCommandColor(cmd['command']),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _getCommandColor(cmd['command']),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(cmd['command']),
                 ),
                 const SizedBox(width: 16),
-                Chip(
-                  text: Text('${cmd['duration']} ms'),
-                  backgroundColor: _getDurationColor(cmd['duration']),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _getDurationColor(cmd['duration']),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text('${cmd['duration']} ms'),
                 ),
               ],
             ),
@@ -299,17 +313,17 @@ class _CommandMonitorViewState extends ConsumerState<CommandMonitorView> {
 
   Color _getCommandColor(String command) {
     final cmd = command.toUpperCase();
-    if (cmd.startsWith('GET')) return Colors.green.lighter;
-    if (cmd.startsWith('SET')) return Colors.blue.lighter;
-    if (cmd.startsWith('DEL')) return Colors.red.lighter;
-    if (cmd.startsWith('H')) return Colors.orange.lighter;
-    return Colors.grey.lighter;
+    if (cmd.startsWith('GET')) return Colors.green.withOpacity(0.3);
+    if (cmd.startsWith('SET')) return Colors.blue.withOpacity(0.3);
+    if (cmd.startsWith('DEL')) return Colors.red.withOpacity(0.3);
+    if (cmd.startsWith('H')) return Colors.orange.withOpacity(0.3);
+    return Colors.grey.withOpacity(0.3);
   }
 
   Color _getDurationColor(int duration) {
-    if (duration < 10) return Colors.green.lighter;
-    if (duration < 50) return Colors.orange.lighter;
-    return Colors.red.lighter;
+    if (duration < 10) return Colors.green.withOpacity(0.3);
+    if (duration < 50) return Colors.orange.withOpacity(0.3);
+    return Colors.red.withOpacity(0.3);
   }
 
   void _showExportDialog() {

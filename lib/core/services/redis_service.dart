@@ -118,19 +118,24 @@ class RedisService {
       final keyList = <RedisKey>[];
 
       for (final key in keys) {
-        final type = await _command!.send_object(['TYPE', key]) as String;
-        final ttl = await _command!.send_object(['TTL', key]) as int;
-        
-        keyList.add(RedisKey(
-          key: key,
-          type: type,
-          ttl: ttl,
-        ));
+        try {
+          final type = await _command!.send_object(['TYPE', key]) as String;
+          final ttl = await _command!.send_object(['TTL', key]) as int;
+          
+          keyList.add(RedisKey(
+            key: key,
+            type: type,
+            ttl: ttl,
+          ));
+        } catch (e) {
+          print('Error getting key info for $key: $e');
+        }
       }
 
       return keyList;
     } catch (e) {
-      throw Exception('Failed to get keys: $e');
+      print('Failed to get keys with pattern $pattern: $e');
+      return [];
     }
   }
 

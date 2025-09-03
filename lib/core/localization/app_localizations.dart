@@ -186,6 +186,15 @@ class AppLocalizations {
   String get theme_light => _delegate.theme_light;
   String get theme_dark => _delegate.theme_dark;
 
+  // Missing getters for sentinel configuration
+  String get editSentinelConfig => 'edit_sentinel_config';
+  String get addSentinelConfig => 'add_sentinel_config';
+  String get name => 'name';
+  String get enterName => 'enter_name';
+  String get optional => 'optional';
+  String get sentinelNodes => 'sentinel_nodes';
+  String get addSentinelNode => 'add_sentinel_node';
+  
   // Backward compatibility getters
   String get redisMonitoring => _delegate.redis_status;
   String get uptime => 'uptime';

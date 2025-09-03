@@ -1,9 +1,9 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
-import '../core/services/memory_analysis_service.dart';
-import '../core/services/redis_service.dart';
-import '../core/providers/providers.dart';
+import '../../core/services/memory_analysis_service.dart';
+import '../../core/services/redis_service.dart';
+import '../../core/providers/providers.dart';
 
 class MemoryAnalysisPage extends ConsumerStatefulWidget {
   const MemoryAnalysisPage({super.key});
@@ -128,7 +128,7 @@ class _MemoryAnalysisPageState extends ConsumerState<MemoryAnalysisPage> {
                 child: _buildStatCard(
                   '已用内存',
                   _memoryStats!['used_memory_human'],
-                  FluentIcons.memory,
+                  FluentIcons.hard_drive,
                   Colors.blue,
                 ),
               ),

@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'widgets/main_layout.dart';
+import 'pages/test_redis_page.dart';
 import 'core/providers/providers.dart';
 import 'package:redis_studio/l10n/generated/app_localizations.dart';
 

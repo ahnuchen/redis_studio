@@ -7,12 +7,14 @@ class TreeKeyView extends ConsumerStatefulWidget {
   final RedisService redisService;
   final Function(String) onKeySelected;
   final String separator;
+  final List<RedisKey> keys;
 
   const TreeKeyView({
     super.key,
     required this.redisService,
     required this.onKeySelected,
     this.separator = ':',
+    required this.keys,
   });
 
   @override
@@ -31,7 +33,15 @@ class _TreeKeyViewState extends ConsumerState<TreeKeyView> {
   void initState() {
     super.initState();
     _separatorController.text = widget.separator;
-    _loadKeys();
+    _buildTree(widget.keys);
+  }
+
+  @override
+  void didUpdateWidget(TreeKeyView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.keys != widget.keys) {
+      _buildTree(widget.keys);
+    }
   }
 
   @override
