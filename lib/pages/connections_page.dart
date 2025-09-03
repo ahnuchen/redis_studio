@@ -14,6 +14,9 @@ class ConnectionsPage extends ConsumerStatefulWidget {
 }
 
 class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
+  bool _isConnecting = false;
+  String? _connectingConnectionId;
+
   void _showConnectionDialog({ConnectionConfig? config}) {
     showDialog(
       context: context,
@@ -84,18 +87,72 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(FluentIcons.database, size: 64, color: Colors.grey),
-          const SizedBox(height: 16),
-          Text('没有Redis连接', style: FluentTheme.of(context).typography.title),
-          const SizedBox(height: 8),
-          Text(
-            '添加一个新的Redis连接来开始使用',
-            style: FluentTheme.of(context).typography.body,
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.grey[20],
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                const Icon(FluentIcons.database, size: 64, color: Colors.grey),
+                const SizedBox(height: 16),
+                Text(
+                  '欢迎使用 Redis Studio',
+                  style: FluentTheme.of(context).typography.title,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '添加一个新的Redis连接来开始使用',
+                  style: FluentTheme.of(context).typography.body,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: () => _showConnectionDialog(),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(FluentIcons.add),
+                      SizedBox(width: 8),
+                      Text('添加第一个连接'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => _showConnectionDialog(),
-            child: const Text('添加连接'),
+          const SizedBox(height: 16),
+          TextButton(
+            onPressed: () {
+              // 显示快速开始指南
+              showDialog(
+                context: context,
+                builder: (context) => ContentDialog(
+                  title: const Text('快速开始'),
+                  content: const Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('1. 点击"添加连接"按钮'),
+                      SizedBox(height: 8),
+                      Text('2. 填写Redis服务器信息'),
+                      SizedBox(height: 8),
+                      Text('3. 测试连接并保存'),
+                      SizedBox(height: 8),
+                      Text('4. 开始管理您的Redis数据'),
+                    ],
+                  ),
+                  actions: [
+                    Button(
+                      child: const Text('知道了'),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+              );
+            },
+            child: const Text('查看快速开始指南'),
           ),
         ],
       ),
@@ -146,66 +203,160 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
                   connectionState.currentConnection?.id == connection.id;
 
               return Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  title: Row(
-                    children: [
-                      Text(connection.name),
-                      if (isCurrentConnection) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.green.lightest,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: isCurrentConnection 
+                          ? Colors.green 
+                          : Colors.grey[30]!,
+                      width: isCurrentConnection ? 2 : 1,
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: ListTile(
+                    title: Row(
+                      children: [
+                        Expanded(
                           child: Text(
-                            '已连接',
+                            connection.name,
                             style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.green.darkest,
+                              fontWeight: isCurrentConnection 
+                                  ? FontWeight.w600 
+                                  : FontWeight.normal,
+                              fontSize: 16,
                             ),
                           ),
                         ),
+                        if (isCurrentConnection)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.green.lightest,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  FluentIcons.accept, 
+                                  size: 12, 
+                                  color: Colors.green
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '已连接',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.green.darkest,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                       ],
-                    ],
-                  ),
-                  subtitle: Text('${connection.host}:${connection.port}'),
-                  leading: Icon(
-                    isCurrentConnection
-                        ? FluentIcons.plug_connected
-                        : FluentIcons.plug_disconnected,
-                    color: isCurrentConnection ? Colors.green : Colors.grey,
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!isCurrentConnection)
-                        Button(
-                          onPressed: () => _connectToRedis(connection),
-                          child: const Text('连接'),
-                        ),
-                      IconButton(
-                        icon: const Icon(FluentIcons.edit),
-                        onPressed: () => _showConnectionDialog(
-                          config: ConnectionConfig(
-                            id: connection.id,
-                            name: connection.name,
-                            host: connection.host,
-                            port: connection.port,
-                            password: connection.password,
-                            database: connection.db,
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${connection.host}:${connection.port}',
+                          style: TextStyle(
+                            color: Colors.grey[100],
                           ),
                         ),
+                        if (connection.db != null && connection.db! > 0)
+                          Text(
+                            '数据库: ${connection.db}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[100],
+                            ),
+                          ),
+                      ],
+                    ),
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isCurrentConnection 
+                            ? Colors.green.lightest 
+                            : Colors.grey[20],
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      IconButton(
-                        icon: const Icon(FluentIcons.delete),
-                        onPressed: () => _showDeleteConfirmation(connection),
+                      child: Icon(
+                        isCurrentConnection
+                            ? FluentIcons.plug_connected
+                            : FluentIcons.plug_disconnected,
+                        color: isCurrentConnection ? Colors.green : Colors.grey,
+                        size: 20,
                       ),
-                    ],
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!isCurrentConnection)
+                          _isConnecting && _connectingConnectionId == connection.id
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: ProgressRing(),
+                                )
+                              : Button(
+                                  onPressed: () => _connectToRedis(connection),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(FluentIcons.plug_connected, size: 14),
+                                      SizedBox(width: 4),
+                                      Text('连接'),
+                                    ],
+                                  ),
+                                ),
+                        const SizedBox(width: 8),
+                        PopupMenuButton(
+                          items: [
+                            PopupMenuItem(
+                              icon: const Icon(FluentIcons.edit),
+                              text: const Text('编辑'),
+                              onPressed: () => _showConnectionDialog(
+                                config: ConnectionConfig(
+                                  id: connection.id,
+                                  name: connection.name,
+                                  host: connection.host,
+                                  port: connection.port,
+                                  password: connection.password,
+                                  database: connection.db,
+                                ),
+                              ),
+                            ),
+                            PopupMenuItem(
+                              icon: const Icon(FluentIcons.copy),
+                              text: const Text('复制'),
+                              onPressed: () => _showConnectionDialog(
+                                config: ConnectionConfig(
+                                  id: '',
+                                  name: '${connection.name} (副本)',
+                                  host: connection.host,
+                                  port: connection.port,
+                                  password: connection.password,
+                                  database: connection.db,
+                                ),
+                              ),
+                            ),
+                            const PopupMenuDivider(),
+                            PopupMenuItem(
+                              icon: const Icon(FluentIcons.delete),
+                              text: const Text('删除'),
+                              onPressed: () => _showDeleteConfirmation(connection),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -217,6 +368,13 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
   }
 
   Future<void> _connectToRedis(RedisConnection connection) async {
+    if (_isConnecting) return;
+
+    setState(() {
+      _isConnecting = true;
+      _connectingConnectionId = connection.id;
+    });
+
     try {
       await ref.read(redisConnectionProvider.notifier).connect(connection);
     } catch (e) {
@@ -234,6 +392,13 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
             ],
           ),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isConnecting = false;
+          _connectingConnectionId = null;
+        });
       }
     }
   }

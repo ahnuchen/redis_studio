@@ -296,26 +296,46 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
           ),
           // Key view
           Expanded(
-            child: keys.isEmpty
-                ? _buildEmptyState(connectionState)
-                : _useTreeView
-                    ? TreeKeyView(
-                        redisService: redisService,
-                        onKeySelected: (key) {
-                          final redisKey = keys.firstWhere((k) => k.key == key);
-                          ref
-                              .read(redisConnectionProvider.notifier)
-                              .selectKey(redisKey);
-                        },
-                        separator: _separator,
-                        keys: keys,
-                      )
-                    : ListView.builder(
-                        itemCount: keys.length,
-                        itemBuilder: (context, index) {
-                          return _buildKeyItem(keys[index], 0);
-                        },
+            child: Stack(
+              children: [
+                keys.isEmpty
+                    ? _buildEmptyState(connectionState)
+                    : _useTreeView
+                        ? TreeKeyView(
+                            redisService: redisService,
+                            onKeySelected: (key) {
+                              final redisKey = keys.firstWhere((k) => k.key == key);
+                              ref
+                                  .read(redisConnectionProvider.notifier)
+                                  .selectKey(redisKey);
+                            },
+                            separator: _separator,
+                            keys: keys,
+                          )
+                        : ListView.builder(
+                            itemCount: keys.length,
+                            itemBuilder: (context, index) {
+                              return _buildKeyItem(keys[index], 0);
+                            },
+                          ),
+                if (_isLoading)
+                  Positioned.fill(
+                    child: Container(
+                      color: Colors.black.withOpacity(0.1),
+                      child: const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ProgressRing(),
+                            SizedBox(height: 16),
+                            Text('正在加载键...'),
+                          ],
+                        ),
                       ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
