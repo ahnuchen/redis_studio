@@ -88,6 +88,7 @@ class AppLocalizations {
   String get close => _delegate.close;
   String get openNewTab => _delegate.open_new_tab;
   String get exactSearch => _delegate.exact_search;
+  String get cancel => _delegate.close;
   String get enterToExec => _delegate.enter_to_exec;
   String get preVersion => _delegate.pre_version;
   String get manualUpdate => _delegate.manual_update;

@@ -12,7 +12,7 @@ class Utilities {
   static const Color white = Color.fromARGB(255, 255, 255, 255);
 
   static String toRGBA(Color color) {
-    return 'rgba(${(color.r * 255.0).round() & 0xff},${(color.g * 255.0).round() & 0xff},${(color.b * 255.0).round() & 0xff},${(color.a * 255.0).round() & 0xff / 255})';
+    return 'rgba(${(color.r * 255.0).round() & 0xff},${(color.g * 255.0).round() & 0xff},${(color.b * 255.0).round() & 0xff},${(color.a)})';
   }
 
   static Color textColor(Color color) {

@@ -104,7 +104,7 @@ class TreeViewController {
     List<Node> data =
         addNode<T>(key, newNode, parent: parent, mode: mode, index: index);
     return TreeViewController(
-      children: _data,
+      children: this.children,
       selectedKey: selectedKey,
     );
   }
@@ -124,7 +124,7 @@ class TreeViewController {
   TreeViewController withUpdateNode<T>(String key, Node<T> newNode, {Node? parent}) {
     List<Node> data = updateNode<T>(key, newNode, parent: parent);
     return TreeViewController(
-      children: _data,
+      children: this.children,
       selectedKey: selectedKey,
     );
   }
@@ -144,7 +144,7 @@ class TreeViewController {
   TreeViewController withDeleteNode<T>(String key, {Node? parent}) {
     List<Node> data = deleteNode<T>(key, parent: parent);
     return TreeViewController(
-      children: _data,
+      children: this.children,
       selectedKey: selectedKey,
     );
   }
@@ -164,7 +164,7 @@ class TreeViewController {
   TreeViewController withToggleNode<T>(String key, {Node? parent}) {
     List<Node> data = toggleNode<T>(key, parent: parent);
     return TreeViewController(
-      children: _data,
+      children: this.children,
       selectedKey: selectedKey,
     );
   }
@@ -184,7 +184,7 @@ class TreeViewController {
   TreeViewController withExpandToNode(String key) {
     List<Node> data = expandToNode(key);
     return TreeViewController(
-      children: _data,
+      children: this.children,
       selectedKey: selectedKey,
     );
   }
@@ -204,7 +204,7 @@ class TreeViewController {
   TreeViewController withCollapseToNode(String key) {
     List<Node> data = collapseToNode(key);
     return TreeViewController(
-      children: _data,
+      children: this.children,
       selectedKey: selectedKey,
     );
   }
@@ -224,7 +224,7 @@ class TreeViewController {
   TreeViewController withExpandAll({Node? parent}) {
     List<Node> data = expandAll(parent: parent);
     return TreeViewController(
-      children: _data,
+      children: this.children,
       selectedKey: selectedKey,
     );
   }
@@ -244,7 +244,7 @@ class TreeViewController {
   TreeViewController withCollapseAll({Node? parent}) {
     List<Node> data = collapseAll(parent: parent);
     return TreeViewController(
-      children: _data,
+      children: this.children,
       selectedKey: selectedKey,
     );
   }
