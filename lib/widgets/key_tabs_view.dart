@@ -12,6 +12,7 @@ import 'ttl_manager_view.dart';
 import 'import_export_view.dart';
 import 'batch_operation_view.dart';
 import 'cli_console_view.dart';
+import 'command_monitor_view.dart';
 
 class KeyTabsView extends ConsumerStatefulWidget {
   const KeyTabsView({super.key});
@@ -72,6 +73,11 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
         text: const Text('慢查询日志'),
         icon: const Icon(FluentIcons.timer),
         body: const SlowLogView(),
+      ),
+      Tab(
+        text: const Text('命令监控'),
+        icon: const Icon(FluentIcons.trackers),
+        body: const CommandMonitorView(),
       ),
       Tab(
         text: const Text('内存分析'),

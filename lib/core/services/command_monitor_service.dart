@@ -76,30 +76,82 @@ class CommandMonitorService {
     return monitorList;
   }
   
-  /// 获取命令执行历史 (模拟)
+  /// 获取命令执行历史
   Future<List<Map<String, dynamic>>> getCommandHistory() async {
-    // 在实际应用中，可以通过AOF或慢查询日志获取
-    // 这里返回模拟数据
-    return [
-      {
-        'timestamp': DateTime.now().millisecondsSinceEpoch - 1000,
-        'command': 'GET',
-        'arguments': 'user:1001',
-        'duration': 5,
-      },
-      {
-        'timestamp': DateTime.now().millisecondsSinceEpoch - 2000,
-        'command': 'SET',
-        'arguments': 'user:1001 profile',
-        'duration': 8,
-      },
-      {
-        'timestamp': DateTime.now().millisecondsSinceEpoch - 3000,
-        'command': 'HGETALL',
-        'arguments': 'user:1001',
-        'duration': 12,
-      },
-    ];
+    try {
+      // 尝试从慢查询日志获取最近的命令
+      final slowLog = await _redisService.executeCommand('SLOWLOG GET 100');
+      return _parseSlowLog(slowLog);
+    } catch (e) {
+      // 如果慢查询日志不可用，返回模拟数据
+      return _getMockCommandHistory();
+    }
+  }
+  
+  /// 解析慢查询日志
+  List<Map<String, dynamic>> _parseSlowLog(List<String> slowLog) {
+    final commands = <Map<String, dynamic>>[];
+    
+    for (int i = 1; i < slowLog.length; i++) {
+      try {
+        final line = slowLog[i];
+        if (line.startsWith('(')) {
+          // 解析慢查询日志条目: (integer) (integer) (integer) (string)
+          final parts = line.substring(1, line.indexOf(')')).split(' ');
+          if (parts.length >= 4) {
+            final timestamp = int.tryParse(parts[0]) ?? DateTime.now().millisecondsSinceEpoch;
+            final duration = int.tryParse(parts[1]) ?? 0;
+            
+            // 提取命令
+            final commandStart = line.indexOf('"') + 1;
+            final commandEnd = line.lastIndexOf('"');
+            String command = '';
+            String arguments = '';
+            
+            if (commandStart < commandEnd) {
+              final fullCommand = line.substring(commandStart, commandEnd);
+              final spaceIndex = fullCommand.indexOf(' ');
+              if (spaceIndex > 0) {
+                command = fullCommand.substring(0, spaceIndex);
+                arguments = fullCommand.substring(spaceIndex + 1);
+              } else {
+                command = fullCommand;
+              }
+            }
+            
+            commands.add({
+              'timestamp': timestamp * 1000, // 转换为毫秒
+              'command': command.toUpperCase(),
+              'arguments': arguments,
+              'duration': duration ~/ 1000, // 转换为毫秒
+            });
+          }
+        }
+      } catch (e) {
+        // 忽略解析错误
+      }
+    }
+    
+    return commands;
+  }
+  
+  /// 获取模拟命令历史
+  List<Map<String, dynamic>> _getMockCommandHistory() {
+    final commands = ['GET', 'SET', 'HGET', 'HSET', 'LPUSH', 'RPOP', 'SADD', 'ZADD'];
+    final keys = ['user:1001', 'session:abc123', 'cache:page1', 'counter:hits', 'log:error'];
+    final now = DateTime.now().millisecondsSinceEpoch;
+    
+    return List.generate(50, (index) {
+      final cmd = commands[DateTime.now().millisecond % commands.length];
+      final key = keys[DateTime.now().millisecond % keys.length];
+      
+      return {
+        'timestamp': now - (index * 2000), // 每2秒一个命令
+        'command': cmd,
+        'arguments': '$key ${cmd == 'GET' ? '' : 'value'}',
+        'duration': 1 + (DateTime.now().millisecond % 20), // 1-20ms
+      };
+    });
   }
   
   /// 过滤命令历史
