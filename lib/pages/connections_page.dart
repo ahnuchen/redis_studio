@@ -123,7 +123,7 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
             ),
           ),
           const SizedBox(height: 16),
-          TextButton(
+          Button(
             onPressed: () {
               // 显示快速开始指南
               showDialog(
@@ -317,43 +317,68 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage> {
                                   ),
                                 ),
                         const SizedBox(width: 8),
-                        PopupMenuButton(
-                          items: [
-                            PopupMenuItem(
-                              icon: const Icon(FluentIcons.edit),
-                              text: const Text('编辑'),
-                              onPressed: () => _showConnectionDialog(
-                                config: ConnectionConfig(
-                                  id: connection.id,
-                                  name: connection.name,
-                                  host: connection.host,
-                                  port: connection.port,
-                                  password: connection.password,
-                                  database: connection.db,
+                        IconButton(
+                          icon: const Icon(FluentIcons.more),
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) => ContentDialog(
+                                title: const Text('连接操作'),
+                                content: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Button(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                        _showConnectionDialog(
+                                          config: ConnectionConfig(
+                                            id: connection.id,
+                                            name: connection.name,
+                                            host: connection.host,
+                                            port: connection.port,
+                                            password: connection.password,
+                                            database: connection.db,
+                                          ),
+                                        );
+                                      },
+                                      child: const Text('编辑'),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Button(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                        _showConnectionDialog(
+                                          config: ConnectionConfig(
+                                            id: '',
+                                            name: '${connection.name} (副本)',
+                                            host: connection.host,
+                                            port: connection.port,
+                                            password: connection.password,
+                                            database: connection.db,
+                                          ),
+                                        );
+                                      },
+                                      child: const Text('复制'),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Button(
+                                      onPressed: () {
+                                        Navigator.pop(context);
+                                        _showDeleteConfirmation(connection);
+                                      },
+                                      child: const Text('删除'),
+                                    ),
+                                  ],
                                 ),
+                                actions: [
+                                  Button(
+                                    child: const Text('取消'),
+                                    onPressed: () => Navigator.pop(context),
+                                  ),
+                                ],
                               ),
-                            ),
-                            PopupMenuItem(
-                              icon: const Icon(FluentIcons.copy),
-                              text: const Text('复制'),
-                              onPressed: () => _showConnectionDialog(
-                                config: ConnectionConfig(
-                                  id: '',
-                                  name: '${connection.name} (副本)',
-                                  host: connection.host,
-                                  port: connection.port,
-                                  password: connection.password,
-                                  database: connection.db,
-                                ),
-                              ),
-                            ),
-                            const PopupMenuDivider(),
-                            PopupMenuItem(
-                              icon: const Icon(FluentIcons.delete),
-                              text: const Text('删除'),
-                              onPressed: () => _showDeleteConfirmation(connection),
-                            ),
-                          ],
+                            );
+                          },
                         ),
                       ],
                     ),

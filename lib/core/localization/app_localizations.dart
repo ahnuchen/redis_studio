@@ -247,4 +247,30 @@ class AppLocalizations {
   String get sslServerName => 'sslServerName';
   String get sslVerifyServer => 'sslVerifyServer';
   String get ttl => 'ttl';
+  
+  // TTL and time format strings
+  String get neverExpires => _delegate.never_expires;
+  String get expired => _delegate.expired;
+  String get days => _delegate.days;
+  String get hours => _delegate.hours;
+  String get minutes => _delegate.minutes;
+  
+  // Search and filter strings
+  String get searchKeys => _delegate.enter_to_search;
+  String get showExpired => 'show_expired';
+  String get apply => 'apply';
+  
+  // Server and connection strings
+  String get serverInformation => _delegate.server;
+  String get memoryUsage => _delegate.memory;
+  String get statistics => _delegate.stats;
+  String get totalConnections => 'total_connections';
+  String get totalCommands => 'total_commands';
+  String get keyspace => 'keyspace';
+  String get redisConnections => 'redis_connections';
+  String get addMember => 'add_member';
+  
+  // Editor strings
+  String get addField => 'add_field';
+  String get addItem => 'add_item';
 }
