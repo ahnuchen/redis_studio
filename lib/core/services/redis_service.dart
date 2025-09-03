@@ -8,12 +8,14 @@ import '../../models/redis_stream.dart';
 import '../../models/redis_json.dart';
 import 'ssh_service.dart';
 import 'ssh_tunnel_service.dart';
+import 'command_log_service.dart';
 
 class RedisService {
   RedisConnection? _currentConnection;
   redis.Command? _command;
   final SshService _sshService = SshService();
   final SshTunnelService _sshTunnelService = SshTunnelService();
+  final CommandLogService _logService = CommandLogService();
   int? _currentTunnelPort;
 
   RedisConnection? get currentConnection => _currentConnection;
@@ -279,18 +281,75 @@ class RedisService {
   Future<List<String>> executeCommand(String command) async {
     if (_command == null) return [];
     
+    final stopwatch = Stopwatch()..start();
+    final parts = command.split(' ');
+    final commandName = parts.isNotEmpty ? parts[0] : '';
+    final args = parts.length > 1 ? parts.sublist(1) : <String>[];
+    
     try {
-      final parts = command.split(' ');
       final result = await _command!.send_object(parts);
+      stopwatch.stop();
       
+      List<String> resultStrings;
       if (result is List) {
-        return result.map((item) => item.toString()).toList();
+        resultStrings = result.map((item) => item.toString()).toList();
       } else {
-        return [result.toString()];
+        resultStrings = [result.toString()];
       }
+      
+      // 记录命令日志
+      _logCommand(
+        command: commandName,
+        args: args,
+        executionTime: stopwatch.elapsed,
+        success: true,
+        result: resultStrings.join('\n'),
+        connectionId: _currentConnection?.id ?? '',
+        database: _currentConnection?.db ?? 0,
+      );
+      
+      return resultStrings;
     } catch (e) {
+      stopwatch.stop();
+      
+      // 记录失败的命令
+      _logCommand(
+        command: commandName,
+        args: args,
+        executionTime: stopwatch.elapsed,
+        success: false,
+        error: e.toString(),
+        connectionId: _currentConnection?.id ?? '',
+        database: _currentConnection?.db ?? 0,
+      );
+      
       return ['Error: $e'];
     }
+  }
+
+  void _logCommand({
+    required String command,
+    required List<String> args,
+    required Duration executionTime,
+    required bool success,
+    String? result,
+    String? error,
+    required String connectionId,
+    required int database,
+  }) {
+    // 初始化日志服务（如果还没有初始化）
+    _logService.initialize().then((_) {
+      _logService.logCommand(
+        command: command,
+        args: args,
+        executionTime: executionTime,
+        success: success,
+        result: result,
+        error: error,
+        connectionId: connectionId,
+        database: database,
+      );
+    });
   }
 
   Future<List<String>> getSlowLog() async {

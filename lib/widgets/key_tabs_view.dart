@@ -15,6 +15,7 @@ import 'cli_console_view.dart';
 import 'command_monitor_view.dart';
 import 'server_status_panel.dart';
 import 'key_size_visualization_panel.dart';
+import 'command_log_panel.dart';
 
 class KeyTabsView extends ConsumerStatefulWidget {
   const KeyTabsView({super.key});
@@ -92,6 +93,11 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
         body: const KeySizeVisualizationPanel(),
       ),
       Tab(
+        text: const Text('命令日志'),
+        icon: const Icon(FluentIcons.text_document),
+        body: const CommandLogPanel(),
+      ),
+      Tab(
         text: const Text('内存分析'),
         icon: const Icon(FluentIcons.info),
         body: const MemoryAnalysisView(),
@@ -134,7 +140,7 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
   }
   
   int _getCurrentTabIndex(RedisConnectionState connectionState) {
-    final featureTabsCount = 10; // 功能标签页数量
+    final featureTabsCount = 11; // 功能标签页数量
     
     // 如果是功能标签页
     switch (connectionState.selectedTab) {
@@ -150,16 +156,18 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
         return 4;
       case 'keysizeviz':
         return 5;
-      case 'memory':
+      case 'commandlog':
         return 6;
-      case 'ttl':
+      case 'memory':
         return 7;
-      case 'importexport':
+      case 'ttl':
         return 8;
-      case 'batchops':
+      case 'importexport':
         return 9;
-      case 'cli':
+      case 'batchops':
         return 10;
+      case 'cli':
+        return 11;
       default:
         // 如果是 key 标签页
         if (connectionState.selectedKey != null) {
@@ -174,11 +182,11 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
   }
   
   void _onTabChanged(int index, List<Tab> tabs) {
-    final featureTabsCount = 10;
+    final featureTabsCount = 11;
     
     if (index < featureTabsCount) {
       // 功能标签页
-      final tabNames = ['console', 'monitor', 'slowlog', 'commandmonitor', 'serverstatus', 'keysizeviz', 'memory', 'ttl', 'importexport', 'batchops', 'cli'];
+      final tabNames = ['console', 'monitor', 'slowlog', 'commandmonitor', 'serverstatus', 'keysizeviz', 'commandlog', 'memory', 'ttl', 'importexport', 'batchops', 'cli'];
       ref.read(redisConnectionProvider.notifier).selectTab(tabNames[index]);
     } else {
       // key 标签页
