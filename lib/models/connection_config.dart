@@ -37,6 +37,11 @@ class ConnectionConfig {
   final String? sentinelMasterName;
   final String? sentinelPassword;
   
+  // Visual Configuration
+  final String? color;
+  final String? tag;
+  final String? group;
+  
   ConnectionConfig({
     required this.id,
     required this.name,
@@ -65,6 +70,9 @@ class ConnectionConfig {
     this.sentinelNodes = const [],
     this.sentinelMasterName,
     this.sentinelPassword,
+    this.color,
+    this.tag,
+    this.group,
   });
 
   ConnectionConfig copyWith({
@@ -95,6 +103,9 @@ class ConnectionConfig {
     List<String>? sentinelNodes,
     String? sentinelMasterName,
     String? sentinelPassword,
+    String? color,
+    String? tag,
+    String? group,
   }) {
     return ConnectionConfig(
       id: id ?? this.id,
@@ -124,6 +135,9 @@ class ConnectionConfig {
       sentinelNodes: sentinelNodes ?? this.sentinelNodes,
       sentinelMasterName: sentinelMasterName ?? this.sentinelMasterName,
       sentinelPassword: sentinelPassword ?? this.sentinelPassword,
+      color: color ?? this.color,
+      tag: tag ?? this.tag,
+      group: group ?? this.group,
     );
   }
 
@@ -155,6 +169,9 @@ class ConnectionConfig {
         'sentinelNodes': sentinelNodes,
         'sentinelMasterName': sentinelMasterName,
         'sentinelPassword': sentinelPassword,
+        'color': color,
+        'tag': tag,
+        'group': group,
       };
 
   factory ConnectionConfig.fromJson(Map<String, dynamic> json) => ConnectionConfig(
@@ -185,6 +202,9 @@ class ConnectionConfig {
         sentinelNodes: List<String>.from(json['sentinelNodes'] ?? []),
         sentinelMasterName: json['sentinelMasterName'],
         sentinelPassword: json['sentinelPassword'],
+        color: json['color'],
+        tag: json['tag'],
+        group: json['group'],
       );
 
   @override

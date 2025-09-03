@@ -35,6 +35,11 @@ class RedisConnection {
   final String? sshPrivateKey;
   final String? sshPassphrase;
   final String? sshPrivateKeyFile;
+  
+  // 连接颜色和标签
+  final String? color;
+  final String? tag;
+  final String? group;
 
   RedisConnection({
     required this.id,
@@ -56,6 +61,9 @@ class RedisConnection {
     this.sshPrivateKey,
     this.sshPassphrase,
     this.sshPrivateKeyFile,
+    this.color,
+    this.tag,
+    this.group,
   });
 
   factory RedisConnection.fromJson(Map<String, dynamic> json) =>
@@ -83,6 +91,9 @@ class RedisConnection {
     String? sshPrivateKey,
     String? sshPassphrase,
     String? sshPrivateKeyFile,
+    String? color,
+    String? tag,
+    String? group,
   }) {
     return RedisConnection(
       id: id ?? this.id,
@@ -104,6 +115,9 @@ class RedisConnection {
       sshPrivateKey: sshPrivateKey ?? this.sshPrivateKey,
       sshPassphrase: sshPassphrase ?? this.sshPassphrase,
       sshPrivateKeyFile: sshPrivateKeyFile ?? this.sshPrivateKeyFile,
+      color: color ?? this.color,
+      tag: tag ?? this.tag,
+      group: group ?? this.group,
     );
   }
 

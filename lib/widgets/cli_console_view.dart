@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers/providers.dart';
+import 'auto_complete_text_field.dart';
 import 'dart:convert';
 
 class CLIConsoleView extends ConsumerStatefulWidget {
@@ -151,24 +152,11 @@ class _CLIConsoleViewState extends ConsumerState<CLIConsoleView> {
       child: Row(
         children: [
           Expanded(
-            child: TextBox(
-              controller: _commandController,
+            child: AutoCompleteTextField(
               placeholder: '输入Redis命令...',
+              controller: _commandController,
               onSubmitted: _executeCommand,
-              style: const TextStyle(fontFamily: 'Courier New'),
-              suffix: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(FluentIcons.chevron_up),
-                    onPressed: _navigateHistoryUp,
-                  ),
-                  IconButton(
-                    icon: const Icon(FluentIcons.chevron_down),
-                    onPressed: _navigateHistoryDown,
-                  ),
-                ],
-              ),
+              showCommandHelp: true,
             ),
           ),
           const SizedBox(width: 8),

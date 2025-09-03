@@ -4,6 +4,7 @@ import '../core/providers/providers.dart';
 import '../core/localization/app_localizations.dart';
 import '../models/redis_key.dart';
 import '../core/services/redis_service.dart';
+import 'virtual_scroll_key_list.dart';
 
 class KeyListEditor extends ConsumerStatefulWidget {
   const KeyListEditor({super.key});
@@ -244,10 +245,13 @@ class _KeyListEditorState extends ConsumerState<KeyListEditor> {
             )
           else
             Expanded(
-              child: ListView.builder(
-                itemCount: keys.length,
-                itemBuilder: (context, index) {
-                  return _buildKeyItem(keys[index]);
+              child: VirtualScrollKeyList(
+                keys: keys,
+                onKeyTap: (key) {
+                  ref.read(redisConnectionProvider.notifier).openKey(key);
+                },
+                onKeyLongPress: (key) {
+                  _showKeyContextMenu(key);
                 },
               ),
             ),
@@ -255,4 +259,66 @@ class _KeyListEditorState extends ConsumerState<KeyListEditor> {
       ),
     );
   }
-}
+  
+  void _showKeyContextMenu(RedisKey key) {
+    showDialog(
+      context: context,
+      builder: (context) => ContentDialog(
+        title: Text('键操作: ${key.key}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('类型: ${key.type}'),
+            if (key.size != null) Text('大小: ${_formatSize(key.size!)}'),
+            if (key.ttl != null) Text('TTL: ${_formatTTL(key.ttl!)}'),
+          ],
+        ),
+        actions: [
+          Button(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('取消'),
+          ),
+          Button(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _deleteKey(key);
+            },
+            child: const Text('删除'),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  void _deleteKey(RedisKey key) async {
+    try {
+      await ref.read(redisServiceProvider).executeCommand('DEL', [key.key]);
+      await ref.read(redisConnectionProvider.notifier).refreshKeys(_searchPattern);
+    } catch (e) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => ContentDialog(
+            title: const Text('删除失败'),
+            content: Text('删除键失败: $e'),
+            actions: [
+              Button(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('确定'),
+              ),
+            ],
+          ),
+        );
+      }
+    }
+  }
+  
+  String _formatSize(int size) {
+    if (size < 1024) return '${size}B';
+    if (size < 1024 * 1024) return '${(size / 1024).toStringAsFixed(1)}KB';
+    if (size < 1024 * 1024 * 1024) return '${(size / (1024 * 1024)).toStringAsFixed(1)}MB';
+    return '${(size / (1024 * 1024 * 1024)).toStringAsFixed(1)}GB';
+  }
+  
+  }

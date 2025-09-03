@@ -42,6 +42,11 @@ class _ConnectionEditorState extends ConsumerState<ConnectionEditor> {
   late final TextEditingController _sslServerNameController;
   bool _sslVerifyServerCert = true;
 
+  // Color and Tag Configuration
+  String? _selectedColor;
+  late final TextEditingController _tagController;
+  late final TextEditingController _groupController;
+
   @override
   void initState() {
     super.initState();
@@ -70,6 +75,11 @@ class _ConnectionEditorState extends ConsumerState<ConnectionEditor> {
     _sslClientKeyController = TextEditingController(text: config?.sslClientKey ?? '');
     _sslServerNameController = TextEditingController(text: config?.sslServerName ?? '');
     _sslVerifyServerCert = config?.sslVerifyServerCert ?? true;
+
+    // Color and Tag Configuration
+    _selectedColor = config?.color;
+    _tagController = TextEditingController(text: config?.tag ?? '');
+    _groupController = TextEditingController(text: config?.group ?? '');
   }
 
   @override
@@ -90,8 +100,53 @@ class _ConnectionEditorState extends ConsumerState<ConnectionEditor> {
     _sslClientCertController.dispose();
     _sslClientKeyController.dispose();
     _sslServerNameController.dispose();
+    _tagController.dispose();
+    _groupController.dispose();
     super.dispose();
   }
+
+  Widget _buildColorOption(String? color, String label) {
+  final isSelected = _selectedColor == color;
+  
+  return GestureDetector(
+    onTap: () => setState(() => _selectedColor = color),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: isSelected ? 
+            (color != null ? Color(int.parse(color.replaceFirst('#', '0xFF'))) : Colors.grey[200]) : 
+            Colors.transparent,
+        border: Border.all(
+          color: isSelected ? Colors.blue : Colors.grey[300]!,
+          width: isSelected ? 2 : 1,
+        ),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (color != null)
+            Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: Color(int.parse(color.replaceFirst('#', '0xFF'))),
+                shape: BoxShape.circle,
+              ),
+            ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? Colors.white : Colors.black,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
   void _save() {
     final config = ConnectionConfig(
@@ -115,6 +170,9 @@ class _ConnectionEditorState extends ConsumerState<ConnectionEditor> {
       sslClientKey: _useSsl ? _sslClientKeyController.text : null,
       sslServerName: _useSsl ? _sslServerNameController.text : null,
       sslVerifyServerCert: _sslVerifyServerCert,
+      color: _selectedColor,
+      tag: _tagController.text.isEmpty ? null : _tagController.text,
+      group: _groupController.text.isEmpty ? null : _groupController.text,
     );
     
     widget.onSave(config);
@@ -276,6 +334,51 @@ class _ConnectionEditorState extends ConsumerState<ConnectionEditor> {
                   ),
                 ],
               ) : const SizedBox(),
+            ),
+            
+            const SizedBox(height: 24),
+            
+            // Visual Configuration
+            Expander(
+              header: const Text('视觉配置', style: TextStyle(fontWeight: FontWeight.bold)),
+              content: Column(
+                children: [
+                  // Color Selection
+                  Row(
+                    children: [
+                      const Text('连接颜色: '),
+                      const SizedBox(width: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          _buildColorOption(null, '默认'),
+                          _buildColorOption('#FF0000', '红色'),
+                          _buildColorOption('#00FF00', '绿色'),
+                          _buildColorOption('#0000FF', '蓝色'),
+                          _buildColorOption('#FFFF00', '黄色'),
+                          _buildColorOption('#FF00FF', '紫色'),
+                          _buildColorOption('#00FFFF', '青色'),
+                          _buildColorOption('#FFA500', '橙色'),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  // Tag Input
+                  TextBox(
+                    placeholder: '标签 (用逗号分隔多个标签)',
+                    controller: _tagController,
+                  ),
+                  const SizedBox(height: 8),
+                  
+                  // Group Input
+                  TextBox(
+                    placeholder: '分组名称',
+                    controller: _groupController,
+                  ),
+                ],
+              ),
             ),
             
             const SizedBox(height: 24),

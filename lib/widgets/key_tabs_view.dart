@@ -13,6 +13,8 @@ import 'import_export_view.dart';
 import 'batch_operation_view.dart';
 import 'cli_console_view.dart';
 import 'command_monitor_view.dart';
+import 'server_status_panel.dart';
+import 'key_size_visualization_panel.dart';
 
 class KeyTabsView extends ConsumerStatefulWidget {
   const KeyTabsView({super.key});
@@ -80,6 +82,16 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
         body: const CommandMonitorView(),
       ),
       Tab(
+        text: const Text('服务器状态'),
+        icon: const Icon(FluentIcons.server),
+        body: const ServerStatusPanel(),
+      ),
+      Tab(
+        text: const Text('键大小分析'),
+        icon: const Icon(FluentIcons.pie_chart),
+        body: const KeySizeVisualizationPanel(),
+      ),
+      Tab(
         text: const Text('内存分析'),
         icon: const Icon(FluentIcons.info),
         body: const MemoryAnalysisView(),
@@ -122,7 +134,7 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
   }
   
   int _getCurrentTabIndex(RedisConnectionState connectionState) {
-    final featureTabsCount = 8; // 功能标签页数量
+    final featureTabsCount = 10; // 功能标签页数量
     
     // 如果是功能标签页
     switch (connectionState.selectedTab) {
@@ -132,16 +144,22 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
         return 1;
       case 'slowlog':
         return 2;
-      case 'memory':
+      case 'commandmonitor':
         return 3;
-      case 'ttl':
+      case 'serverstatus':
         return 4;
-      case 'importexport':
+      case 'keysizeviz':
         return 5;
-      case 'batchops':
+      case 'memory':
         return 6;
-      case 'cli':
+      case 'ttl':
         return 7;
+      case 'importexport':
+        return 8;
+      case 'batchops':
+        return 9;
+      case 'cli':
+        return 10;
       default:
         // 如果是 key 标签页
         if (connectionState.selectedKey != null) {
@@ -156,11 +174,11 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
   }
   
   void _onTabChanged(int index, List<Tab> tabs) {
-    final featureTabsCount = 8;
+    final featureTabsCount = 10;
     
     if (index < featureTabsCount) {
       // 功能标签页
-      final tabNames = ['console', 'monitor', 'slowlog', 'memory', 'ttl', 'importexport', 'batchops', 'cli'];
+      final tabNames = ['console', 'monitor', 'slowlog', 'commandmonitor', 'serverstatus', 'keysizeviz', 'memory', 'ttl', 'importexport', 'batchops', 'cli'];
       ref.read(redisConnectionProvider.notifier).selectTab(tabNames[index]);
     } else {
       // key 标签页

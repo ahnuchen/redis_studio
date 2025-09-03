@@ -5,6 +5,7 @@ import '../core/localization/app_localizations.dart';
 import '../models/redis_key.dart';
 import 'tree_key_view.dart';
 import 'tree_settings_dialog.dart';
+import 'search_box_with_history.dart';
 
 class KeyTreeView extends ConsumerStatefulWidget {
   const KeyTreeView({super.key});
@@ -24,13 +25,6 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() {
-      setState(() {
-        _searchPattern = _searchController.text.isEmpty
-            ? '*'
-            : '*${_searchController.text}*';
-      });
-    });
   }
 
   @override
@@ -48,11 +42,26 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
       await ref
           .read(redisConnectionProvider.notifier)
           .refreshKeys(_searchPattern);
+    } catch (e) {
+      // 处理错误
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() {
+      _searchPattern = value.isEmpty ? '*' : '*$value*';
+    });
+  }
+
+  void _onSearchSubmitted(String value) {
+    _onSearchChanged(value);
+    _refreshKeys();
   }
 
   void _toggleViewMode() {
@@ -227,13 +236,11 @@ class _KeyTreeViewState extends ConsumerState<KeyTreeView> {
                 Row(
                   children: [
                     Expanded(
-                      child: TextBox(
-                        controller: _searchController,
+                      child: SearchBoxWithHistory(
                         placeholder: AppLocalizations.of(context)!.searchKeys,
-                        suffix: IconButton(
-                          icon: const Icon(FluentIcons.search),
-                          onPressed: _refreshKeys,
-                        ),
+                        controller: _searchController,
+                        onSearch: _onSearchChanged,
+                        onSearchSubmitted: _onSearchSubmitted,
                       ),
                     ),
                     IconButton(

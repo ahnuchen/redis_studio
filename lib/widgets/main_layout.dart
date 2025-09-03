@@ -18,6 +18,8 @@ import '../pages/connections_page.dart';
 import '../pages/settings_page.dart';
 import '../widgets/feature_guide.dart';
 import '../widgets/connection_editor.dart';
+import '../widgets/keyboard_shortcut_help.dart';
+import '../widgets/keyboard_shortcut_dialog.dart';
 import '../models/redis_connection.dart';
 import '../models/connection_config.dart';
 import '../core/providers/providers.dart';
@@ -47,35 +49,42 @@ class _MainPageState extends ConsumerState<MainPage> {
     final themeState = ref.watch(themeProvider);
     final connectionState = ref.watch(redisConnectionProvider);
 
-    return FluentTheme(
-      data: themeState.isDarkMode
-          ? FluentThemeData.dark()
-          : FluentThemeData.light(),
-      child: NavigationView(
-        pane: NavigationPane(
-          selected: _currentIndex,
-          onChanged: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          items: [
-            PaneItem(
-              icon: const Icon(FluentIcons.database),
-              title: Text(AppLocalizations.of(context)!.redisManager),
-              body: _buildRedisManager(),
-            ),
-            PaneItem(
-              icon: const Icon(FluentIcons.help),
-              title: const Text('功能指南'),
-              body: const FeatureGuide(),
-            ),
-            PaneItem(
-              icon: const Icon(FluentIcons.settings),
-              title: Text(AppLocalizations.of(context)!.settings),
-              body: const SettingsPage(),
-            ),
-          ],
+    return KeyboardShortcutHelp(
+      child: FluentTheme(
+        data: themeState.isDarkMode
+            ? FluentThemeData.dark()
+            : FluentThemeData.light(),
+        child: NavigationView(
+          pane: NavigationPane(
+            selected: _currentIndex,
+            onChanged: (index) {
+              setState(() {
+                _currentIndex = index;
+              });
+            },
+            items: [
+              PaneItem(
+                icon: const Icon(FluentIcons.database),
+                title: Text(AppLocalizations.of(context)!.redisManager),
+                body: _buildRedisManager(),
+              ),
+              PaneItem(
+                icon: const Icon(FluentIcons.help),
+                title: const Text('功能指南'),
+                body: const FeatureGuide(),
+              ),
+              PaneItem(
+                icon: const Icon(FluentIcons.settings),
+                title: Text(AppLocalizations.of(context)!.settings),
+                body: const SettingsPage(),
+              ),
+              PaneItem(
+                icon: const Icon(FluentIcons.command_prompt),
+                title: const Text('快捷键设置'),
+                body: const KeyboardShortcutDialog(),
+              ),
+            ],
+          ),
         ),
       ),
     );
