@@ -1,4 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/material.dart' as material;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/services/keyboard_shortcut_service.dart';
@@ -76,7 +77,6 @@ class _KeyboardShortcutHelpState extends ConsumerState<KeyboardShortcutHelp> {
       focusNode: FocusNode(),
       onKeyEvent: (event) {
         _shortcutManager.handleKeyEvent(event);
-        return false; // 允许事件继续传播
       },
       child: widget.child,
     );
@@ -192,9 +192,9 @@ class KeyboardShortcutOverlay extends StatelessWidget {
                                 _buildShortcutCard('复制', 'Ctrl+C', FluentIcons.copy),
                                 _buildShortcutCard('粘贴', 'Ctrl+V', FluentIcons.paste),
                                 _buildShortcutCard('新建连接', 'Ctrl+N', FluentIcons.add),
-                                _buildShortcutCard('关闭标签', 'Ctrl+W', FluentIcons.close),
-                                _buildShortcutCard('下一个标签', 'Ctrl+Tab', FluentIcons.right_arrow),
-                                _buildShortcutCard('上一个标签', 'Ctrl+Shift+Tab', FluentIcons.left_arrow),
+                                _buildShortcutCard('关闭标签', 'Ctrl+W', FluentIcons.chrome_close),
+                                _buildShortcutCard('下一个标签', 'Ctrl+Tab', FluentIcons.right_triangle),
+                                _buildShortcutCard('上一个标签', 'Ctrl+Shift+Tab', FluentIcons.back),
                               ],
                             ),
                             
@@ -204,10 +204,10 @@ class KeyboardShortcutOverlay extends StatelessWidget {
                             for (final category in grouped.keys) ...[
                               Text(
                                 category,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.blue,
+                                  color: material.Colors.blue,
                                 ),
                               ),
                               const SizedBox(height: 8),

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
-import '../models/redis_key.dart';
+import '../../models/redis_key.dart';
 
 class KeySizeVisualizationService {
   static const int _maxSampleKeys = 1000;
@@ -127,7 +127,7 @@ class KeySizeVisualizationService {
     for (final range in sizeRanges) {
       final count = _keySizeData.where((key) {
         final size = key['size'] as int;
-        return size >= range['min'] && size < range['max'];
+        return size >= (range['min'] as num) && size < (range['max'] as num);
       }).length;
       
       distribution[range['name'] as String] = count;

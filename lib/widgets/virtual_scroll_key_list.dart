@@ -128,7 +128,6 @@ class _VirtualScrollKeyListState extends ConsumerState<VirtualScrollKeyList> {
       controller: _scrollController,
       itemCount: widget.keys.length,
       itemExtent: widget.itemHeight,
-      prototypeItem: _buildKeyItem(0),
       itemBuilder: (context, index) {
         // 如果项目在缓存中，直接返回
         if (_cachedItems.containsKey(index)) {
@@ -212,7 +211,6 @@ class KeyListItem extends StatelessWidget {
         ],
       ),
       onPressed: onTap,
-      onSecondaryTap: onLongPress,
     );
   }
   

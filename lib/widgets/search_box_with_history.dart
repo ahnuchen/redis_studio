@@ -1,4 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/material.dart' as material;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/services/search_history_service.dart';
 import '../core/localization/app_localizations.dart';
@@ -93,7 +94,7 @@ class _SearchBoxWithHistoryState extends ConsumerState<SearchBoxWithHistory> {
   }
   
   void _clearHistory() {
-    showDialog(
+    material.showDialog(
       context: context,
       builder: (context) => ContentDialog(
         title: const Text('清除搜索历史'),
@@ -152,11 +153,11 @@ class _SearchBoxWithHistoryState extends ConsumerState<SearchBoxWithHistory> {
             margin: const EdgeInsets.only(top: 4),
             decoration: BoxDecoration(
               color: FluentTheme.of(context).cardColor,
-              border: Border.all(color: Colors.grey[300]!),
+              border: Border.all(color: material.Colors.grey[300]!),
               borderRadius: BorderRadius.circular(4),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: material.Colors.black.withOpacity(0.1),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),
@@ -175,11 +176,11 @@ class _SearchBoxWithHistoryState extends ConsumerState<SearchBoxWithHistory> {
                         '搜索历史',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey[600],
+                          color: material.Colors.grey[600],
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      TextButton(
+                      Button(
                         onPressed: _clearHistory,
                         child: const Text(
                           '清除',
@@ -198,7 +199,7 @@ class _SearchBoxWithHistoryState extends ConsumerState<SearchBoxWithHistory> {
                     itemCount: _filteredHistory.length,
                     itemBuilder: (context, index) {
                       final term = _filteredHistory[index];
-                      return ListTile.selectable(
+                      return ListTile(
                         title: Text(term),
                         onPressed: () => _onHistoryItemSelected(term),
                         trailing: IconButton(

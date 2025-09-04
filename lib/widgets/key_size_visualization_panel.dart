@@ -1,4 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/material.dart' as material;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import '../core/services/key_size_visualization_service.dart';
@@ -59,7 +60,7 @@ class _KeySizeVisualizationPanelState extends ConsumerState<KeySizeVisualization
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(FluentIcons.pie_chart, size: 64, color: Colors.grey),
+          const Icon(FluentIcons.chart, size: 64, color: Color(0xFF808080)),
           const SizedBox(height: 16),
           Text(
             '点击"分析"开始键大小可视化',
@@ -68,7 +69,7 @@ class _KeySizeVisualizationPanelState extends ConsumerState<KeySizeVisualization
           const SizedBox(height: 8),
           Text(
             '分析将显示键的内存使用分布和统计信息',
-            style: TextStyle(color: Colors.grey[80]),
+            style: TextStyle(color: material.Colors.grey[80]),
           ),
           const SizedBox(height: 24),
           FilledButton(
@@ -108,7 +109,7 @@ class _KeySizeVisualizationPanelState extends ConsumerState<KeySizeVisualization
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey[20],
+        color: material.Colors.grey[20],
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -180,36 +181,43 @@ class _KeySizeVisualizationPanelState extends ConsumerState<KeySizeVisualization
   Widget _buildStatisticsCards() {
     final stats = _visualizationService.getStatistics();
     
-    return Row(
-      children: [
-        Expanded(
-          child: _buildStatCard('总键数', '${stats['totalKeys']}', Icons.database),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildStatCard('总内存', stats['formattedTotalMemory'], Icons.memory),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildStatCard('平均大小', stats['formattedAverageSize'], Icons.bar_chart),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildStatCard('最大键', stats['formattedMaxSize'], Icons.arrow_upward),
-        ),
-      ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 200,
+            child: _buildStatCard('总键数', '${stats['totalKeys']}', FluentIcons.database),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 200,
+            child: _buildStatCard('总内存', stats['formattedTotalMemory'], material.Icons.memory),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 200,
+            child: _buildStatCard('平均大小', stats['formattedAverageSize'], material.Icons.bar_chart),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 200,
+            child: _buildStatCard('最大键', stats['formattedMaxSize'], material.Icons.arrow_upward),
+          ),
+        ],
+      ),
     );
   }
   
   Widget _buildStatCard(String title, String value, IconData icon) {
-    return Card(
+    return material.Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             Row(
               children: [
-                Icon(icon, size: 20, color: Colors.blue),
+                Icon(icon, size: 20, color: material.Colors.blue),
                 const SizedBox(width: 8),
                 Text(
                   title,
@@ -392,9 +400,9 @@ class _KeySizeVisualizationPanelState extends ConsumerState<KeySizeVisualization
             itemCount: largestKeys.length,
             itemBuilder: (context, index) {
               final key = largestKeys[index];
-              return Card(
+              return material.Card(
                 margin: const EdgeInsets.only(bottom: 4),
-                child: ListTile(
+                child: material.ListTile(
                   title: Text(
                     key['key'] as String,
                     style: const TextStyle(fontWeight: FontWeight.bold),
@@ -402,9 +410,9 @@ class _KeySizeVisualizationPanelState extends ConsumerState<KeySizeVisualization
                   subtitle: Text('${key['type']} • ${_formatBytes(key['size'] as int)}'),
                   trailing: Text(
                     '${(key['size'] as int) ~/ (1024 * 1024)}MB',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Colors.orange,
+                      color: material.Colors.orange[400],
                     ),
                   ),
                 ),
@@ -422,7 +430,7 @@ class _KeySizeVisualizationPanelState extends ConsumerState<KeySizeVisualization
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey[20],
+        color: material.Colors.grey[20],
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -451,22 +459,22 @@ class _KeySizeVisualizationPanelState extends ConsumerState<KeySizeVisualization
   Color _getTypeColor(String type) {
     switch (type.toLowerCase()) {
       case 'string':
-        return Colors.blue;
+        return material.Colors.blue;
       case 'hash':
-        return Colors.green;
+        return material.Colors.green;
       case 'list':
-        return Colors.orange;
+        return material.Colors.orange[400]!;
       case 'set':
-        return Colors.purple;
+        return material.Colors.purple;
       case 'zset':
-        return Colors.red;
+        return material.Colors.red;
       case 'stream':
-        return Colors.teal;
+        return material.Colors.teal;
       case 'json':
       case 'rejson':
-        return Colors.cyan;
+        return material.Colors.cyanAccent;
       default:
-        return Colors.grey;
+        return material.Colors.grey;
     }
   }
   
@@ -509,7 +517,7 @@ class _KeySizeVisualizationPanelState extends ConsumerState<KeySizeVisualization
         keys,
         (key) async {
           try {
-            final result = await ref.read(redisServiceProvider).executeCommand('MEMORY USAGE', [key]);
+            final result = await ref.read(redisServiceProvider).executeCommand('MEMORY USAGE $key');
             return result.isNotEmpty ? int.tryParse(result.first) : 0;
           } catch (e) {
             return 0;

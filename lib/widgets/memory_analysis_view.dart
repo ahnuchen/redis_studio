@@ -79,7 +79,7 @@ class _MemoryAnalysisViewState extends ConsumerState<MemoryAnalysisView> {
               children: [
                 const Icon(FluentIcons.chart, size: 16),
                 const SizedBox(width: 8),
-                Text(AppLocalizations.of(context)!.memoryAnalysis),
+                Text(AppLocalizations.of(context)?.memoryAnalysis ?? 'Memory Analysis'),
                 const Spacer(),
                 FilledButton(
                   onPressed: _isAnalyzing ? null : _analyzeMemory,
@@ -89,7 +89,7 @@ class _MemoryAnalysisViewState extends ConsumerState<MemoryAnalysisView> {
                           height: 16,
                           child: ProgressRing(strokeWidth: 2),
                         )
-                      : Text(AppLocalizations.of(context)!.startAnalysis),
+                      : Text(AppLocalizations.of(context)?.startAnalysis ?? 'Start Analysis'),
                 ),
               ],
             ),
@@ -102,11 +102,11 @@ class _MemoryAnalysisViewState extends ConsumerState<MemoryAnalysisView> {
                       children: [
                         const Icon(FluentIcons.chart, size: 48, color: Colors.grey),
                         const SizedBox(height: 16),
-                        Text(AppLocalizations.of(context)!.noMemoryAnalysis),
+                        Text(AppLocalizations.of(context)?.noMemoryAnalysis ?? 'No memory analysis data'),
                         const SizedBox(height: 8),
                         FilledButton(
                           onPressed: _analyzeMemory,
-                          child: Text(AppLocalizations.of(context)!.startAnalysis),
+                          child: Text(AppLocalizations.of(context)?.startAnalysis ?? 'Start Analysis'),
                         ),
                       ],
                     ),

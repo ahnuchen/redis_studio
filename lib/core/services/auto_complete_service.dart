@@ -243,17 +243,37 @@ class AutoCompleteService {
   // 辅助方法：分词
   List<String> _tokenizeCommand(String command) {
     final tokens = <String>[];
-    final regex = RegExp(r"[^\s\"']+|\"([^\"]*)\"|\'([^\']*)\'");
-    final matches = regex.allMatches(command);
+    final buffer = StringBuffer();
+    bool inQuotes = false;
+    bool inSingleQuotes = false;
     
-    for (final match in matches) {
-      if (match.group(1) != null) {
-        tokens.add(match.group(1)!);
-      } else if (match.group(2) != null) {
-        tokens.add(match.group(2)!);
+    for (int i = 0; i < command.length; i++) {
+      final char = command[i];
+      
+      if (char == '"') {
+        inQuotes = !inQuotes;
+        if (!inQuotes && buffer.isNotEmpty) {
+          tokens.add(buffer.toString());
+          buffer.clear();
+        }
+      } else if (char == "'") {
+        inSingleQuotes = !inSingleQuotes;
+        if (!inSingleQuotes && buffer.isNotEmpty) {
+          tokens.add(buffer.toString());
+          buffer.clear();
+        }
+      } else if (char == ' ' && !inQuotes && !inSingleQuotes) {
+        if (buffer.isNotEmpty) {
+          tokens.add(buffer.toString());
+          buffer.clear();
+        }
       } else {
-        tokens.add(match.group(0)!);
+        buffer.write(char);
       }
+    }
+    
+    if (buffer.isNotEmpty) {
+      tokens.add(buffer.toString());
     }
     
     return tokens;

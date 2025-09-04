@@ -1,4 +1,6 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/material.dart' as material;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/services/keyboard_shortcut_service.dart';
 
@@ -101,10 +103,10 @@ class _KeyboardShortcutDialogState extends ConsumerState<KeyboardShortcutDialog>
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
         category,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Colors.blue,
+          color: material.Colors.blue,
         ),
       ),
     );
@@ -140,12 +142,10 @@ class _KeyboardShortcutDialogState extends ConsumerState<KeyboardShortcutDialog>
               IconButton(
                 icon: const Icon(FluentIcons.edit, size: 16),
                 onPressed: () => _editShortcut(shortcut),
-                tooltip: '编辑快捷键',
               ),
               IconButton(
                 icon: const Icon(FluentIcons.refresh, size: 16),
                 onPressed: () => _resetShortcut(shortcut),
-                tooltip: '重置快捷键',
               ),
             ],
           ),

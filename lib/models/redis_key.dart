@@ -11,6 +11,7 @@ class RedisKey {
   final DateTime? lastModified;
   final bool isExpired;
   final List<RedisKey> children; // 用于层级结构
+  final int database; // 数据库索引
 
   RedisKey({
     required this.key,
@@ -20,6 +21,7 @@ class RedisKey {
     this.lastModified,
     this.isExpired = false,
     this.children = const [],
+    this.database = 0,
   });
 
   factory RedisKey.fromJson(Map<String, dynamic> json) =>
@@ -92,6 +94,7 @@ class RedisKey {
     DateTime? lastModified,
     bool? isExpired,
     List<RedisKey>? children,
+    int? database,
   }) {
     return RedisKey(
       key: key ?? this.key,
@@ -101,6 +104,7 @@ class RedisKey {
       lastModified: lastModified ?? this.lastModified,
       isExpired: isExpired ?? this.isExpired,
       children: children ?? this.children,
+      database: database ?? this.database,
     );
   }
 

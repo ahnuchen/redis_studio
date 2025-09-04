@@ -96,7 +96,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
               children: [
                 const Icon(FluentIcons.command_prompt, size: 16),
                 const SizedBox(width: 8),
-                Text(AppLocalizations.of(context)!.redisConsole),
+                Text(AppLocalizations.of(context)?.redisConsole ?? 'Redis Console'),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(FluentIcons.clear),
@@ -152,7 +152,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                 Expanded(
                   child: TextBox(
                     controller: _commandController,
-                    placeholder: AppLocalizations.of(context)!.enterToExec,
+                    placeholder: AppLocalizations.of(context)?.enterToExec ?? 'Press Enter to execute',
                     onSubmitted: (_) => _executeCommand(),
                     style: const TextStyle(fontFamily: 'Courier New'),
                   ),
@@ -160,7 +160,7 @@ class _ConsoleViewState extends ConsumerState<ConsoleView> {
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: _executeCommand,
-                  child: Text(AppLocalizations.of(context)!.execute),
+                  child: Text(AppLocalizations.of(context)?.execute ?? 'Execute'),
                 ),
               ],
             ),

@@ -318,7 +318,9 @@ class CommandLogService {
   
   void _cleanupOldEntries() {
     final oneWeekAgo = DateTime.now().subtract(const Duration(days: 7));
-    final removedCount = _logEntries.removeWhere((entry) => entry.timestamp.isBefore(oneWeekAgo));
+    final originalLength = _logEntries.length;
+    _logEntries.removeWhere((entry) => entry.timestamp.isBefore(oneWeekAgo));
+    final removedCount = originalLength - _logEntries.length;
     
     if (removedCount > 0) {
       _saveLogEntries();

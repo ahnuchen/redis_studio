@@ -1,4 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/material.dart' as material;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/services/server_status_service.dart';
@@ -34,7 +35,7 @@ class _ServerStatusPanelState extends ConsumerState<ServerStatusPanel> {
     if (connectionState.isConnected && connectionState.currentConnection != null) {
       _statusService.startMonitoring((command) async {
         try {
-          return await ref.read(redisServiceProvider).executeCommand(command[0], command.sublist(1));
+          return await ref.read(redisServiceProvider).executeCommand('${command[0]} ${command.sublist(1).join(' ')}');
         } catch (e) {
           return [];
         }
@@ -58,8 +59,8 @@ class _ServerStatusPanelState extends ConsumerState<ServerStatusPanel> {
     });
     
     try {
-      await _statusService._refreshAllInfo((command) async {
-        return await ref.read(redisServiceProvider).executeCommand(command[0], command.sublist(1));
+      await _statusService.refreshAllInfo((command) async {
+        return await ref.read(redisServiceProvider).executeCommand('${command[0]} ${command.sublist(1).join(' ')}');
       });
       
       setState(() {
@@ -167,7 +168,7 @@ class _ServerStatusPanelState extends ConsumerState<ServerStatusPanel> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.blue,
+                color: material.Colors.blue,
               ),
             ),
             const SizedBox(height: 12),
@@ -199,7 +200,7 @@ class _ServerStatusPanelState extends ConsumerState<ServerStatusPanel> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.green,
+                color: material.Colors.green,
               ),
             ),
             const SizedBox(height: 12),
@@ -222,11 +223,11 @@ class _ServerStatusPanelState extends ConsumerState<ServerStatusPanel> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                LinearProgressIndicator(
+                material.LinearProgressIndicator(
                   value: peakMemory > 0 ? usedMemory / peakMemory : 0,
                   backgroundColor: Colors.grey[300],
                   valueColor: AlwaysStoppedAnimation<Color>(
-                    fragmentationRatio > 1.5 ? Colors.red : Colors.green,
+                    fragmentationRatio > 1.5 ? Colors.red : material.Colors.green,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -257,7 +258,7 @@ class _ServerStatusPanelState extends ConsumerState<ServerStatusPanel> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.orange,
+                color: material.Colors.orange,
               ),
             ),
             const SizedBox(height: 12),
@@ -285,7 +286,7 @@ class _ServerStatusPanelState extends ConsumerState<ServerStatusPanel> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.purple,
+                color: material.Colors.purple,
               ),
             ),
             const SizedBox(height: 12),
@@ -309,7 +310,7 @@ class _ServerStatusPanelState extends ConsumerState<ServerStatusPanel> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                LinearProgressIndicator(
+                material.LinearProgressIndicator(
                   value: hitRate / 100,
                   backgroundColor: Colors.grey[300],
                   valueColor: AlwaysStoppedAnimation<Color>(
@@ -347,7 +348,7 @@ class _ServerStatusPanelState extends ConsumerState<ServerStatusPanel> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.teal,
+                color: material.Colors.teal,
               ),
             ),
             const SizedBox(height: 12),

@@ -293,7 +293,7 @@ class _KeyListEditorState extends ConsumerState<KeyListEditor> {
   
   void _deleteKey(RedisKey key) async {
     try {
-      await ref.read(redisServiceProvider).executeCommand('DEL', [key.key]);
+      await ref.read(redisServiceProvider).executeCommand('DEL ${key.key}');
       await ref.read(redisConnectionProvider.notifier).refreshKeys(_searchPattern);
     } catch (e) {
       if (mounted) {

@@ -89,7 +89,7 @@ class _KeyTabsViewState extends ConsumerState<KeyTabsView> {
       ),
       Tab(
         text: const Text('键大小分析'),
-        icon: const Icon(FluentIcons.pie_chart),
+        icon: const Icon(FluentIcons.chart),
         body: const KeySizeVisualizationPanel(),
       ),
       Tab(

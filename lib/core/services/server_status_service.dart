@@ -28,11 +28,11 @@ class ServerStatusService {
   Future<void> startMonitoring(Function(List<String>) executeCommand) async {
     _refreshTimer?.cancel();
     _refreshTimer = Timer.periodic(_refreshInterval, (_) {
-      _refreshAllInfo(executeCommand);
+      refreshAllInfo(executeCommand);
     });
     
     // 立即执行第一次刷新
-    await _refreshAllInfo(executeCommand);
+    await refreshAllInfo(executeCommand);
   }
   
   void stopMonitoring() {
@@ -40,7 +40,7 @@ class ServerStatusService {
     _refreshTimer = null;
   }
   
-  Future<void> _refreshAllInfo(Function(List<String>) executeCommand) async {
+  Future<void> refreshAllInfo(Function(List<String>) executeCommand) async {
     try {
       // 并行获取所有信息
       final results = await Future.wait([
@@ -128,7 +128,7 @@ class ServerStatusService {
       final text = response.join('\n');
       final lines = text.split('\n');
       
-      for (final line in lines) {
+      for (var line in lines) {
         line = line.trim();
         if (line.isEmpty || line.startsWith('#')) continue;
         

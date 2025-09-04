@@ -461,21 +461,27 @@ class _MainPageState extends ConsumerState<MainPage> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (!isCurrentConnection)
-                          Button(
-                            onPressed: () {
-                              print('点击连接按钮: ${connection.name}');
-                              _connectToRedis(connection);
-                            },
-                            child: const Text('连接'),
+                          Flexible(
+                            child: Button(
+                              onPressed: () {
+                                print('点击连接按钮: ${connection.name}');
+                                _connectToRedis(connection);
+                              },
+                              child: const Text('连接'),
+                            ),
                           ),
-                        IconButton(
-                          icon: const Icon(FluentIcons.edit),
-                          onPressed: () =>
-                              _showEditConnectionDialog(connection),
+                        Flexible(
+                          child: IconButton(
+                            icon: const Icon(FluentIcons.edit),
+                            onPressed: () =>
+                                _showEditConnectionDialog(connection),
+                          ),
                         ),
-                        IconButton(
-                          icon: const Icon(FluentIcons.delete),
-                          onPressed: () => _showDeleteConfirmation(connection),
+                        Flexible(
+                          child: IconButton(
+                            icon: const Icon(FluentIcons.delete),
+                            onPressed: () => _showDeleteConfirmation(connection),
+                          ),
                         ),
                       ],
                     ),

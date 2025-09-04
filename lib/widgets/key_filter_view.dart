@@ -39,7 +39,7 @@ class _KeyFilterViewState extends ConsumerState<KeyFilterView> {
           Expanded(
             child: TextBox(
               controller: _controller,
-              placeholder: AppLocalizations.of(context)!.keyToSearch,
+              placeholder: AppLocalizations.of(context)?.keyToSearch ?? 'Search keys...',
               onSubmitted: (value) {
                 setState(() {
                   _searchPattern = value.isEmpty ? '*' : '*$value*';
@@ -54,12 +54,12 @@ class _KeyFilterViewState extends ConsumerState<KeyFilterView> {
             child: ComboBox<String>(
               value: _selectedType,
               items: [
-                ComboBoxItem(value: 'all', child: Text(AppLocalizations.of(context)!.allTypes)),
-                ComboBoxItem(value: 'string', child: Text(AppLocalizations.of(context)!.string)),
-                ComboBoxItem(value: 'hash', child: Text(AppLocalizations.of(context)!.hash)),
-                ComboBoxItem(value: 'list', child: Text(AppLocalizations.of(context)!.list)),
-                ComboBoxItem(value: 'set', child: Text(AppLocalizations.of(context)!.set)),
-                ComboBoxItem(value: 'zset', child: Text(AppLocalizations.of(context)!.zset)),
+                ComboBoxItem(value: 'all', child: Text(AppLocalizations.of(context)?.allTypes ?? 'All Types')),
+                ComboBoxItem(value: 'string', child: Text(AppLocalizations.of(context)?.string ?? 'String')),
+                ComboBoxItem(value: 'hash', child: Text(AppLocalizations.of(context)?.hash ?? 'Hash')),
+                ComboBoxItem(value: 'list', child: Text(AppLocalizations.of(context)?.list ?? 'List')),
+                ComboBoxItem(value: 'set', child: Text(AppLocalizations.of(context)?.set ?? 'Set')),
+                ComboBoxItem(value: 'zset', child: Text(AppLocalizations.of(context)?.zset ?? 'Sorted Set')),
               ],
               onChanged: (value) {
                 if (value != null) {
@@ -78,12 +78,12 @@ class _KeyFilterViewState extends ConsumerState<KeyFilterView> {
                 _showExpired = value;
               });
             },
-            content: Text(AppLocalizations.of(context)!.showExpired),
+            content: Text(AppLocalizations.of(context)?.showExpired ?? 'Show Expired'),
           ),
           const SizedBox(width: 8),
           FilledButton(
             onPressed: _applyFilters,
-            child: Text(AppLocalizations.of(context)!.apply),
+            child: Text(AppLocalizations.of(context)?.apply ?? 'Apply'),
           ),
         ],
       ),

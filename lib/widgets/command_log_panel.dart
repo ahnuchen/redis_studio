@@ -1,4 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:flutter/material.dart' as material;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/services/command_log_service.dart';
@@ -168,7 +169,7 @@ class _CommandLogPanelState extends ConsumerState<CommandLogPanel> {
               Expanded(
                 child: TextBox(
                   placeholder: '搜索命令...',
-                  value: _searchQuery,
+                  controller: TextEditingController(text: _searchQuery),
                   onChanged: (value) {
                     setState(() {
                       _searchQuery = value;
@@ -223,20 +224,26 @@ class _CommandLogPanelState extends ConsumerState<CommandLogPanel> {
     final totalCommands = stats['totalCommands'] as int;
     final successRate = stats['successRate'] as double;
     
-    return Row(
-      children: [
-        Expanded(
-          child: _buildStatCard('总命令数', '$totalCommands', Icons.code),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildStatCard('成功率', '${successRate.toStringAsFixed(1)}%', Icons.check_circle),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _buildStatCard('失败命令', '${totalCommands - (totalCommands * successRate ~/ 100)}', Icons.error),
-        ),
-      ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 200,
+            child: _buildStatCard('总命令数', '$totalCommands', material.Icons.code),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 200,
+            child: _buildStatCard('成功率', '${successRate.toStringAsFixed(1)}%', material.Icons.check_circle),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 200,
+            child: _buildStatCard('失败命令', '${totalCommands - (totalCommands * successRate ~/ 100)}', material.Icons.error),
+          ),
+        ],
+      ),
     );
   }
   
@@ -306,8 +313,8 @@ class _CommandLogPanelState extends ConsumerState<CommandLogPanel> {
         title: Row(
           children: [
             Icon(
-              log.success ? FluentIcons.check_circle : FluentIcons.error_badge,
-              color: log.success ? Colors.green : Colors.red,
+              log.success ? FluentIcons.completed : FluentIcons.error_badge,
+              color: log.success ? material.Colors.green : material.Colors.red,
               size: 16,
             ),
             const SizedBox(width: 8),
@@ -340,8 +347,8 @@ class _CommandLogPanelState extends ConsumerState<CommandLogPanel> {
               const SizedBox(height: 4),
               Text(
                 '错误: ${log.error}',
-                style: const TextStyle(
-                  color: Colors.red,
+                style: TextStyle(
+                  color: material.Colors.red,
                   fontSize: 12,
                 ),
                 maxLines: 2,
@@ -350,40 +357,7 @@ class _CommandLogPanelState extends ConsumerState<CommandLogPanel> {
             ],
           ],
         ),
-        trailing: PopupMenuButton<String>(
-          onSelected: (action) {
-            switch (action) {
-              case 'copy':
-                _copyCommand(log.fullCommand);
-                break;
-              case 'details':
-                _showLogDetails(log);
-                break;
-            }
-          },
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 'copy',
-              child: Row(
-                children: [
-                  Icon(FluentIcons.copy),
-                  SizedBox(width: 8),
-                  Text('复制命令'),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'details',
-              child: Row(
-                children: [
-                  Icon(FluentIcons.info),
-                  SizedBox(width: 8),
-                  Text('详细信息'),
-                ],
-              ),
-            ),
-          ],
-        ),
+        trailing: const Icon(FluentIcons.chevron_right),
       ),
     );
   }

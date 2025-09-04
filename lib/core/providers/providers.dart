@@ -466,4 +466,21 @@ class RedisConnectionNotifier extends StateNotifier<RedisConnectionState> {
     }
   }
 
+  // Open a key in a new tab
+  void openKey(RedisKey key) {
+    // Check if key is already open
+    if (!state.openTabs.any((tab) => tab.key == key.key && tab.database == key.database)) {
+      final updatedTabs = [...state.openTabs, key];
+      state = state.copyWith(
+        openTabs: updatedTabs,
+        selectedTab: key.key,
+        selectedKey: key,
+      );
+    } else {
+      state = state.copyWith(
+        selectedTab: key.key,
+        selectedKey: key,
+      );
+    }
   }
+}

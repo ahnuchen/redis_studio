@@ -60,7 +60,7 @@ class _MonitoringViewState extends ConsumerState<MonitoringView> {
               children: [
                 const Icon(FluentIcons.chart, size: 16),
                 const SizedBox(width: 8),
-                Text(AppLocalizations.of(context)!.redisMonitoring),
+                Text(AppLocalizations.of(context)?.redisMonitoring ?? 'Redis Monitoring'),
                 const Spacer(),
                 ToggleSwitch(
                   checked: _isAutoRefresh,
@@ -70,7 +70,7 @@ class _MonitoringViewState extends ConsumerState<MonitoringView> {
                       _startAutoRefresh();
                     });
                   },
-                  content: Text(AppLocalizations.of(context)!.autoRefresh),
+                  content: Text(AppLocalizations.of(context)?.autoRefresh ?? 'Auto Refresh'),
                 ),
                 IconButton(
                   icon: const Icon(FluentIcons.refresh),
@@ -90,20 +90,20 @@ class _MonitoringViewState extends ConsumerState<MonitoringView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Server Info
-                  _buildSectionHeader(AppLocalizations.of(context)!.serverInformation),
+                  _buildSectionHeader(AppLocalizations.of(context)?.serverInformation ?? 'Server Information'),
                   const SizedBox(height: 8),
                   _buildInfoGrid([
-                    [AppLocalizations.of(context)!.redisVersion, serverInfo['redis_version'] ?? 'Unknown'],
-                    [AppLocalizations.of(context)!.processId, serverInfo['process_id'] ?? 'Unknown'],
-                    [AppLocalizations.of(context)!.uptime, serverInfo['uptime_in_seconds'] ?? 'Unknown'],
-                    [AppLocalizations.of(context)!.role, serverInfo['role'] ?? 'Unknown'],
-                    [AppLocalizations.of(context)!.mode, serverInfo['redis_mode'] ?? 'Unknown'],
+                    [AppLocalizations.of(context)?.redisVersion ?? 'Redis Version', serverInfo['redis_version'] ?? 'Unknown'],
+                    [AppLocalizations.of(context)?.processId ?? 'Process ID', serverInfo['process_id'] ?? 'Unknown'],
+                    [AppLocalizations.of(context)?.uptime ?? 'Uptime', serverInfo['uptime_in_seconds'] ?? 'Unknown'],
+                    [AppLocalizations.of(context)?.role ?? 'Role', serverInfo['role'] ?? 'Unknown'],
+                    [AppLocalizations.of(context)?.mode ?? 'Mode', serverInfo['redis_mode'] ?? 'Unknown'],
                   ]),
                   
                   const SizedBox(height: 24),
                   
                   // Memory Info
-                  _buildSectionHeader(AppLocalizations.of(context)!.memoryUsage),
+                  _buildSectionHeader(AppLocalizations.of(context)?.memoryUsage ?? 'Memory Usage'),
                   const SizedBox(height: 8),
                   _buildMemoryProgress(
                     int.tryParse(memoryInfo['used_memory'] ?? '0') ?? 0,
@@ -111,30 +111,30 @@ class _MonitoringViewState extends ConsumerState<MonitoringView> {
                   ),
                   const SizedBox(height: 8),
                   _buildInfoGrid([
-                    [AppLocalizations.of(context)!.usedMemory, memoryInfo['used_memory_human'] ?? '0B'],
-                    [AppLocalizations.of(context)!.peakMemory, memoryInfo['used_memory_peak_human'] ?? '0B'],
-                    [AppLocalizations.of(context)!.luaMemory, memoryInfo['used_memory_lua'] ?? '0B'],
-                    [AppLocalizations.of(context)!.fragmentationRatio, memoryInfo['mem_fragmentation_ratio'] ?? '1.0'],
+                    [AppLocalizations.of(context)?.usedMemory ?? 'Used Memory', memoryInfo['used_memory_human'] ?? '0B'],
+                    [AppLocalizations.of(context)?.peakMemory ?? 'Peak Memory', memoryInfo['used_memory_peak_human'] ?? '0B'],
+                    [AppLocalizations.of(context)?.luaMemory ?? 'Lua Memory', memoryInfo['used_memory_lua'] ?? '0B'],
+                    [AppLocalizations.of(context)?.fragmentationRatio ?? 'Fragmentation Ratio', memoryInfo['mem_fragmentation_ratio'] ?? '1.0'],
                   ]),
                   
                   const SizedBox(height: 24),
                   
                   // Stats
-                  _buildSectionHeader(AppLocalizations.of(context)!.statistics),
+                  _buildSectionHeader(AppLocalizations.of(context)?.statistics ?? 'Statistics'),
                   const SizedBox(height: 8),
                   _buildInfoGrid([
-                    [AppLocalizations.of(context)!.connectedClients, serverInfo['connected_clients'] ?? '0'],
-                    [AppLocalizations.of(context)!.totalConnections, serverInfo['total_connections_received'] ?? '0'],
-                    [AppLocalizations.of(context)!.totalCommands, serverInfo['total_commands_processed'] ?? '0'],
-                    [AppLocalizations.of(context)!.keyspaceHits, serverInfo['keyspace_hits'] ?? '0'],
-                    [AppLocalizations.of(context)!.keyspaceMisses, serverInfo['keyspace_misses'] ?? '0'],
-                    [AppLocalizations.of(context)!.blockedClients, serverInfo['blocked_clients'] ?? '0'],
+                    [AppLocalizations.of(context)?.connectedClients ?? 'Connected Clients', serverInfo['connected_clients'] ?? '0'],
+                    [AppLocalizations.of(context)?.totalConnections ?? 'Total Connections', serverInfo['total_connections_received'] ?? '0'],
+                    [AppLocalizations.of(context)?.totalCommands ?? 'Total Commands', serverInfo['total_commands_processed'] ?? '0'],
+                    [AppLocalizations.of(context)?.keyspaceHits ?? 'Keyspace Hits', serverInfo['keyspace_hits'] ?? '0'],
+                    [AppLocalizations.of(context)?.keyspaceMisses ?? 'Keyspace Misses', serverInfo['keyspace_misses'] ?? '0'],
+                    [AppLocalizations.of(context)?.blockedClients ?? 'Blocked Clients', serverInfo['blocked_clients'] ?? '0'],
                   ]),
                   
                   const SizedBox(height: 24),
                   
                   // Keyspace
-                  _buildSectionHeader(AppLocalizations.of(context)!.keyspace),
+                  _buildSectionHeader(AppLocalizations.of(context)?.keyspace ?? 'Keyspace'),
                   const SizedBox(height: 8),
                   _buildKeyspaceTable(monitoringState.databaseSizes),
                 ],
@@ -202,8 +202,8 @@ class _MonitoringViewState extends ConsumerState<MonitoringView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('${AppLocalizations.of(context)!.usedMemory}: ${(current / 1024 / 1024).toStringAsFixed(2)} MB'),
-            Text('${AppLocalizations.of(context)!.peakMemory}: ${(peak / 1024 / 1024).toStringAsFixed(2)} MB'),
+            Text('${AppLocalizations.of(context)?.usedMemory ?? 'Used Memory'}: ${(current / 1024 / 1024).toStringAsFixed(2)} MB'),
+            Text('${AppLocalizations.of(context)?.peakMemory ?? 'Peak Memory'}: ${(peak / 1024 / 1024).toStringAsFixed(2)} MB'),
           ],
         ),
         const SizedBox(height: 8),
@@ -239,7 +239,7 @@ class _MonitoringViewState extends ConsumerState<MonitoringView> {
             children: [
               Padding(
                 padding: const EdgeInsets.all(8),
-                child: Text('${AppLocalizations.of(context)!.database} $dbIndex'),
+                child: Text('${AppLocalizations.of(context)?.database ?? 'Database'} $dbIndex'),
               ),
               Padding(
                 padding: const EdgeInsets.all(8),
